@@ -39,6 +39,7 @@ builder.Services.AddAuthorizationBuilder()
 
 
 builder.Services.AddHostedService<DomainEventPullingPublisher>();
+builder.Services.AddHostedService<DomainEventConsumer>();
 
 var app = builder.Build();
 

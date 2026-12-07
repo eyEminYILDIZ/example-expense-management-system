@@ -43,15 +43,21 @@ public class DomainEventPullingPublisher : BackgroundService
         using var scope = _scopeFactory.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
+        var messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
         var pendingEvents = await unitOfWork.DomainEventRepository.GetPendingEventsChunk(ChunkSize);
 
-        // Process the pending events here
+        // a failed publish throws, so the event stays pending and later ones are not sent ahead of it
         foreach (var domainEvent in pendingEvents)
         {
-            // Implement the logic to handle each domain event
-
-            // Simulate processing delay for each domain event
-            await Task.Delay(500, stoppingToken);
+            await messageBus.PublishAsync(new IntegrationEvent(
+                domainEvent.Id,
+                domainEvent.Name,
+                domainEvent.PrimaryEntityId,
+                domainEvent.SecondaryEntityId,
+                domainEvent.UserMessage,
+                domainEvent.CreatedById,
+                domainEvent.CreatedAt), stoppingToken);
 
             domainEvent.IsPublished = true;
             domainEvent.PublishedAt = DateTime.UtcNow;

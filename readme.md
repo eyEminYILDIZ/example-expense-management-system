@@ -48,6 +48,19 @@ docker compose down -v
 - The usernames and passwords are example values. In a real environment, move them to a `.env` file and change them.
 - When adding a server in pgAdmin, use `postgres` as the host, not `localhost`. Both run on the same Docker network, so they reach each other by service name.
 
+## Messaging
+
+The Expense service reads pending domain events from its outbox table and publishes them to RabbitMQ. Settings are in the `MessageBusParameters` section of `appsettings.Development.json`.
+
+| Item     | Value                                                                  |
+| -------- | ---------------------------------------------------------------------- |
+| Exchange | `eems.expense.events` (topic, durable)                                 |
+| Queue    | `eems.notification.expense-events` (durable, bound with `expense.*`)   |
+| Routing  | `expense.submitted`, `expense.approved`, `expense.rejected`            |
+| Body     | JSON: `eventId`, `eventName`, `expenseId`, `approvalId`, `userMessage`, `triggeredById`, `occurredAt` |
+
+Delivery is at least once, so consumers should ignore an `eventId` they have already processed.
+
 ## Migrations
 
 Programs apply automatically the necessary database migrations for each service. This ensures that the database schema is up-to-date with the application's requirements.

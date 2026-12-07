@@ -1,3 +1,4 @@
+using EEMS.Expense.Infrastructure.MessageBus;
 using EEMS.Expense.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -23,6 +24,10 @@ public static class InfrastructureServiceRegistration
         services.AddSingleton<JwtParameters>(sp =>
             configuration.GetSection("JwtParameters").Get<JwtParameters>());
         services.AddScoped<IAuthService, AuthService>();
+
+        services.AddSingleton(
+            configuration.GetSection("MessageBusParameters").Get<MessageBusParameters>() ?? new MessageBusParameters());
+        services.AddSingleton<IMessageBus, RabbitMqMessageBus>();
 
         return services;
     }
