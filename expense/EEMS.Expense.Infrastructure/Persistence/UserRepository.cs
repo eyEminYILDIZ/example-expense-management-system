@@ -30,7 +30,6 @@ public class UserRepository : IUserRepository
     {
         return _context.Users
                         .Include(u => u.RoleBindings).ThenInclude(rb => rb.Role)
-                        .Where(u => !u.IsDeleted)
                         .ToListAsync();
     }
 
@@ -38,21 +37,23 @@ public class UserRepository : IUserRepository
     {
         return await _context.Users
                                 .Include(u => u.RoleBindings).ThenInclude(rb => rb.Role)
-                                .Where(u => u.Id == id && !u.IsDeleted)
+                                .Where(u => u.Id == id)
                                 .FirstOrDefaultAsync();
     }
 
     public async Task<List<User>> GetByUserId(Guid userId)
     {
         return await _context.Users
-                             .Where(u => u.Id == userId && !u.IsDeleted)
+                             .Where(u => u.Id == userId)
                              .ToListAsync();
     }
     public async Task<User> GetByEmail(string email)
     {
+        // login runs before there is a JWT, so there is no tenant to filter by
         return await _context.Users
+                                .IgnoreQueryFilters([ExpenseDbContext.TenantFilter])
                                 .Include(u => u.RoleBindings).ThenInclude(rb => rb.Role)
-                                .Where(u => u.Email == email.ToLowerInvariant() && !u.IsDeleted)
+                                .Where(u => u.Email == email.ToLowerInvariant())
                                 .FirstOrDefaultAsync();
     }
 

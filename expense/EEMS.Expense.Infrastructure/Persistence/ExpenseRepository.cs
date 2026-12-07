@@ -32,7 +32,7 @@ public class ExpenseRepository : IExpenseRepository
         var currentUser = _jwtService.ParseUserFromJwt();
         var query = _context.ExpenseRoots
                         .Include(e => e.RequestedBy)
-                        .Where(e => !e.IsDeleted);
+                        .AsQueryable();
 
 
         if (!currentUser.HasRole(Constants.AdminRole) && !currentUser.HasRole(Constants.HrRole))

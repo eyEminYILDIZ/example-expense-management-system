@@ -47,7 +47,7 @@ public class Seeder
             new Tenant() { Id = TextileFactory_TenantId, Name = "Textile Factory" }
         };
 
-        var tenantsOnDb = await _dbContext.Tenants.ToListAsync();
+        var tenantsOnDb = await _dbContext.Tenants.IgnoreQueryFilters().ToListAsync();
 
         var missingTenants = tenants.Where(t => !tenantsOnDb.Any(dbT => dbT.Id == t.Id)).ToList();
         // Tenants
@@ -67,7 +67,7 @@ public class Seeder
             new Role() { Id = PersonnelRoleId, Name = Constants.PersonnelRole, Description="Personnel role with limited access to personal data" }
         };
 
-        var rolesOnDb = await _dbContext.Roles.ToListAsync();
+        var rolesOnDb = await _dbContext.Roles.IgnoreQueryFilters().ToListAsync();
 
         var missingRoles = roles.Where(r => !rolesOnDb.Any(dbR => dbR.Id == r.Id)).ToList();
         // Roles
@@ -116,7 +116,7 @@ public class Seeder
             }
         };
 
-        var usersOnDb = await _dbContext.Users.ToListAsync();
+        var usersOnDb = await _dbContext.Users.IgnoreQueryFilters().ToListAsync();
 
         var missingUsers = users.Where(u => !usersOnDb.Any(dbU => dbU.Id == u.Id)).ToList();
         if (missingUsers.Any())
@@ -142,7 +142,7 @@ public class Seeder
             new RoleBinding() {Id=Guid.Parse("a0bae516-76eb-4d8b-8a1d-cd3a95b2f6fc"), UserId= TextileFactory_PersonnelUserId, TenantId = TextileFactory_TenantId, RoleId = PersonnelRoleId }
         };
 
-        var roleBindingsOnDb = await _dbContext.RoleBindings.ToListAsync();
+        var roleBindingsOnDb = await _dbContext.RoleBindings.IgnoreQueryFilters().ToListAsync();
 
         var missingRoleBindings = roleBindings.Where(rb => !roleBindingsOnDb.Any(dbRb => dbRb.Id == rb.Id)).ToList();
         if (missingRoleBindings.Any())
@@ -166,7 +166,7 @@ public class Seeder
             new Category() { Id = TextileFactory_OtherCategoryId, TenantId=TextileFactory_TenantId, Name = "Other" },
         };
 
-        var categoriesOnDb = await _dbContext.Categories.ToListAsync();
+        var categoriesOnDb = await _dbContext.Categories.IgnoreQueryFilters().ToListAsync();
 
         var missingCategories = categories.Where(c => !categoriesOnDb.Any(dbC => dbC.Id == c.Id)).ToList();
         if (missingCategories.Any())
@@ -220,7 +220,7 @@ public class Seeder
             },
         };
 
-        var expenseRootsOnDb = await _dbContext.ExpenseRoots.ToListAsync();
+        var expenseRootsOnDb = await _dbContext.ExpenseRoots.IgnoreQueryFilters().ToListAsync();
 
         var missingExpenseRoots = expenseRoots.Where(er => !expenseRootsOnDb.Any(dbEr => dbEr.Id == er.Id)).ToList();
         if (missingExpenseRoots.Any())

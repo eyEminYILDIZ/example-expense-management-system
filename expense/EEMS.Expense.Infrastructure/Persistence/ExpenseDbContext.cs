@@ -5,6 +5,14 @@ namespace EEMS.Expense.Infrastructure.Persistence;
 
 public class ExpenseDbContext : DbContext, IExpenseDbContext
 {
+    public const string SoftDeleteFilter = "SoftDelete";
+    public const string TenantFilter = "Tenant";
+
+    private readonly IAuthService _authService;
+
+    // Read by the tenant filter on every query. Null (no authenticated user) matches no rows.
+    private Guid? CurrentTenantId => _authService.ParseUserFromJwt()?.TenantId;
+
     public DbSet<Tenant> Tenants { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Role> Roles { get; set; }
@@ -15,8 +23,10 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
     public DbSet<Category> Categories { get; set; }
     public DbSet<ExpenseApproval> ExpenseApprovals { get; set; }
 
-    public ExpenseDbContext(DbContextOptions<ExpenseDbContext> options) : base(options)
+    public ExpenseDbContext(DbContextOptions<ExpenseDbContext> options, IAuthService authService) : base(options)
     {
+        _authService = authService;
+
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
         AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
 
@@ -27,6 +37,31 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
     protected override void OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        ApplySoftDeleteFilters(modelBuilder);
+        ApplyTenantFilters(modelBuilder);
+    }
+
+    private static void ApplySoftDeleteFilters(Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Tenant>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<User>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<Role>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<RoleBinding>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<ExpenseRoot>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<Category>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+    }
+
+    // Must stay an instance method: EF re-reads CurrentTenantId from the context running the query.
+    private void ApplyTenantFilters(Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder)
+    {
+        // Roles are shared by all tenants, so they have no tenant filter.
+        modelBuilder.Entity<Tenant>().HasQueryFilter(TenantFilter, e => e.Id == CurrentTenantId);
+        modelBuilder.Entity<User>().HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RoleBinding>().HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ExpenseRoot>().HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Category>().HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ExpenseApproval>().HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
     }
 
     public override int SaveChanges()
