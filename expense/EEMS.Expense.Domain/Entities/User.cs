@@ -13,4 +13,6 @@ public class User : ITenantEntity, ITrackableEntity
 
     public Guid TenantId { get; set; }
     public Tenant Tenant { get; set; }
+
+    public List<RoleBinding> RoleBindings { get; set; } = new List<RoleBinding>();
 }

@@ -8,7 +8,7 @@ public class ValidationExceptionHandler : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not ValidationException validationException)
+        if (exception is not CustomValidationException validationException)
             return false;
 
         var response = ApiResponse.BadRequest(validationException.Errors);

@@ -1,5 +1,3 @@
-using EEMS.Expense.Application.Temporary;
-
 namespace EEMS.Expense.Application.Expenses.Reject;
 
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
@@ -14,6 +12,9 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.ExpenseRootId);
+
+        if (expense.ExpenseStatus != ExpenseStatus.Pending)
+            throw new ValidationException("Expense must be in Pending status to be rejected.");
 
         // detect next approval and change approval status
         var nextApproval = expense.Approvals.OrderBy(a => a.Index).FirstOrDefault(a => a.ApprovalStatus == ApprovalStatus.Pending);

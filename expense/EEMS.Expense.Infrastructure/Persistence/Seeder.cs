@@ -1,3 +1,4 @@
+using EEMS.Expense.Application.Temporary;
 using Microsoft.EntityFrameworkCore;
 
 namespace EEMS.Expense.Infrastructure.Persistence;
@@ -6,6 +7,10 @@ public class Seeder
 {
     private static readonly Guid CommercialBank_TenantId = Guid.Parse("8e75b79b-72a0-45a6-9684-0491ba6310bc");
     private static readonly Guid TextileFactory_TenantId = Guid.Parse("8e75b79b-72a0-45a6-9684-0491ba6310bd");
+
+    private static readonly Guid AdminRoleId = Guid.Parse("f1e2d3c4-b5a6-7890-1234-56789abcdef0");
+    private static readonly Guid HrRoleId = Guid.Parse("a1b2c3d4-e5f6-7890-1234-56789abcdef1");
+    private static readonly Guid PersonnelRoleId = Guid.Parse("b1c2d3e4-f5a6-7890-1234-56789abcdef2");
 
     private static readonly Guid CommercialBank_AdminUserId = Guid.Parse("d290f1ee-6c54-4b01-90e6-d701748f0851");
     private static readonly Guid TextileFactory_AdminUserId = Guid.Parse("d290f1ee-6c54-4b01-90e6-d701748f0852");
@@ -27,7 +32,9 @@ public class Seeder
     public static async Task Seed(IExpenseDbContext _dbContext)
     {
         await SeedTenants(_dbContext);
+        await SeedRoles(_dbContext);
         await SeedUsers(_dbContext);
+        await SeedRoleBindings(_dbContext);
         await SeedCategories(_dbContext);
         await SeedExpenseRoots(_dbContext);
     }
@@ -51,16 +58,62 @@ public class Seeder
         }
     }
 
+    private static async Task SeedRoles(IExpenseDbContext _dbContext)
+    {
+        var roles = new List<Role>()
+        {
+            new Role() { Id = AdminRoleId, Name = SharedData.AdminRole, Description="Administrator role with full access" },
+            new Role() { Id = HrRoleId, Name = SharedData.HrRole, Description="Human Resources role with HR related permissions" },
+            new Role() { Id = PersonnelRoleId, Name = SharedData.PersonnelRole, Description="Personnel role with limited access to personal data" }
+        };
+
+        var rolesOnDb = await _dbContext.Roles.ToListAsync();
+
+        var missingRoles = roles.Where(r => !rolesOnDb.Any(dbR => dbR.Id == r.Id)).ToList();
+        // Roles
+        if (missingRoles.Any())
+        {
+            _dbContext.Roles.AddRange(missingRoles);
+            await _dbContext.SaveChangesAsync();
+        }
+    }
+
     private static async Task SeedUsers(IExpenseDbContext _dbContext)
     {
         var users = new List<User>()
         {
-            new User() { Id = CommercialBank_AdminUserId,  TenantId = CommercialBank_TenantId, DisplayName = "CommercialBank Admin User", Email = "admin@commercialbank.com" },
-            new User() { Id = TextileFactory_AdminUserId,  TenantId = TextileFactory_TenantId, DisplayName = "TextileFactory Admin User", Email = "admin@textilefactory.com" },
-            new User() { Id = CommercialBank_HrUserId,  TenantId = CommercialBank_TenantId, DisplayName = "CommercialBank HR User", Email = "hr@commercialbank.com" },
-            new User() { Id = TextileFactory_HrUserId,  TenantId = TextileFactory_TenantId, DisplayName = "TextileFactory HR User", Email = "hr@textilefactory.com" },
-            new User() { Id = CommercialBank_PersonnelUserId,  TenantId = CommercialBank_TenantId, DisplayName = "CommercialBank Personnel User", Email = "personnel@commercialbank.com" },
-            new User() { Id = TextileFactory_PersonnelUserId,  TenantId = TextileFactory_TenantId, DisplayName = "TextileFactory Personnel User", Email = "personnel@textilefactory.com" }
+            new User() {
+                Id = CommercialBank_AdminUserId,
+                TenantId = CommercialBank_TenantId,
+                DisplayName = "CommercialBank Admin User",
+                Email = "admin@commercialbank.com",
+            },
+            new User() {
+                Id = CommercialBank_HrUserId,
+                TenantId = CommercialBank_TenantId,
+                DisplayName = "CommercialBank HR User", Email = "hr@commercialbank.com",
+            },
+            new User() {
+                Id = CommercialBank_PersonnelUserId,
+                TenantId = CommercialBank_TenantId,
+                DisplayName = "CommercialBank Personnel User", Email = "personnel@commercialbank.com",
+            },
+
+            new User() {
+                Id = TextileFactory_AdminUserId,
+                TenantId = TextileFactory_TenantId,
+                DisplayName = "TextileFactory Admin User", Email = "admin@textilefactory.com",
+            },
+            new User() {
+                Id = TextileFactory_HrUserId,
+                TenantId = TextileFactory_TenantId,
+                DisplayName = "TextileFactory HR User", Email = "hr@textilefactory.com",
+            },
+            new User() {
+                Id = TextileFactory_PersonnelUserId,
+                TenantId = TextileFactory_TenantId,
+                DisplayName = "TextileFactory Personnel User", Email = "personnel@textilefactory.com",
+            }
         };
 
         var usersOnDb = await _dbContext.Users.ToListAsync();
@@ -69,6 +122,32 @@ public class Seeder
         if (missingUsers.Any())
         {
             _dbContext.Users.AddRange(missingUsers);
+            await _dbContext.SaveChangesAsync();
+        }
+    }
+
+    private static async Task SeedRoleBindings(IExpenseDbContext _dbContext)
+    {
+        var roleBindings = new List<RoleBinding>()
+        {
+            new RoleBinding() {Id=Guid.Parse("7d78bf9d-f93d-48a8-b7c2-6aa7f32dd550"), UserId= CommercialBank_AdminUserId, TenantId = CommercialBank_TenantId,RoleId = PersonnelRoleId },
+            new RoleBinding() {Id=Guid.Parse("acac4422-67e2-4c43-a3de-1c4db6b6acaa"), UserId= CommercialBank_AdminUserId, TenantId = CommercialBank_TenantId,RoleId = AdminRoleId },
+            new RoleBinding() {Id=Guid.Parse("3df612eb-a8e2-4610-9c15-deed68983911"), UserId= CommercialBank_HrUserId, TenantId = CommercialBank_TenantId, RoleId = PersonnelRoleId },
+            new RoleBinding() {Id=Guid.Parse("5dbf4728-1930-4cc3-8117-4ef083602ffc"), UserId= CommercialBank_HrUserId, TenantId = CommercialBank_TenantId, RoleId = HrRoleId },
+            new RoleBinding() {Id=Guid.Parse("eaa58937-db0f-4b58-bfd3-01320b6706c8"), UserId= CommercialBank_PersonnelUserId, TenantId = CommercialBank_TenantId, RoleId = PersonnelRoleId },
+            new RoleBinding() {Id=Guid.Parse("c83ba671-d0c5-41f2-afcf-0e20785a5d11"), UserId= TextileFactory_AdminUserId, TenantId = TextileFactory_TenantId, RoleId = PersonnelRoleId },
+            new RoleBinding() {Id=Guid.Parse("3e6c4d9f-0eef-4667-ae4e-48a5ac165812"), UserId= TextileFactory_AdminUserId, TenantId = TextileFactory_TenantId, RoleId = AdminRoleId },
+            new RoleBinding() {Id=Guid.Parse("1cf7f5c9-87a1-4f41-8f2a-091774e02536"), UserId= TextileFactory_HrUserId, TenantId = TextileFactory_TenantId, RoleId = PersonnelRoleId },
+            new RoleBinding() {Id=Guid.Parse("eb7ab04a-c919-4a45-8f9d-310585052b8e"), UserId= TextileFactory_HrUserId, TenantId = TextileFactory_TenantId, RoleId = HrRoleId },
+            new RoleBinding() {Id=Guid.Parse("a0bae516-76eb-4d8b-8a1d-cd3a95b2f6fc"), UserId= TextileFactory_PersonnelUserId, TenantId = TextileFactory_TenantId, RoleId = PersonnelRoleId }
+        };
+
+        var roleBindingsOnDb = await _dbContext.RoleBindings.ToListAsync();
+
+        var missingRoleBindings = roleBindings.Where(rb => !roleBindingsOnDb.Any(dbRb => dbRb.Id == rb.Id)).ToList();
+        if (missingRoleBindings.Any())
+        {
+            _dbContext.RoleBindings.AddRange(missingRoleBindings);
             await _dbContext.SaveChangesAsync();
         }
     }

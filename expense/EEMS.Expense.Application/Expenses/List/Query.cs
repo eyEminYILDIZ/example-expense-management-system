@@ -1,4 +1,4 @@
-namespace EEMS.Expense.Application.Expenses.ListAll;
+namespace EEMS.Expense.Application.Expenses.List;
 
 public class Query : IRequest<Result<List<QueryResponse>>>
 {

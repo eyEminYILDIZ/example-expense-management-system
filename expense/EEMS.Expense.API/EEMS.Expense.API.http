@@ -1,29 +1,60 @@
-@EEMS.Expense.API_HostAddress = http://localhost:5172
+@ApiUrl = http://localhost:5172
 @expenseId = 01a25011-d64b-7579-a4e6-6ec94efdb180
+# @userEmail = personnel@commercialbank.com
+@userEmail = hr@commercialbank.com
+# @userEmail = admin@commercialbank.com
+
+
+### Users/Login
+# @name login
+
+POST {{ApiUrl}}/users/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "{{userEmail}}"
+}
+
+### Capture Token
+
+@JwtToken =  {{login.response.body.$.data.jwtToken}}
+
+
+### Get all users
+
+GET {{ApiUrl}}/users
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
 
 
 ### Get all expenses
 
-GET {{EEMS.Expense.API_HostAddress}}/expenses/
+GET {{ApiUrl}}/expenses
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
 ### Get expense details by ID
 
-GET {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+GET {{ApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
 
 ### Delete an expense
 
-DELETE {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+DELETE {{ApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
 ### Create a new expense
 
-POST {{EEMS.Expense.API_HostAddress}}/expenses
+POST {{ApiUrl}}/expenses
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
 
@@ -36,7 +67,8 @@ Content-Type: application/json
 
 ### Update an expense
 
-PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+PUT {{ApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
 
@@ -50,7 +82,8 @@ Content-Type: application/json
 
 ### Submit an expense
 
-POST {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/submit
+POST {{ApiUrl}}/expenses/{{expenseId}}/submit
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
 
@@ -60,7 +93,8 @@ Content-Type: application/json
 
 ### Approve an expense
 
-PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/approve
+PUT {{ApiUrl}}/expenses/{{expenseId}}/approve
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
 
@@ -72,7 +106,8 @@ Content-Type: application/json
 
 ### Reject an expense
 
-PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/reject
+PUT {{ApiUrl}}/expenses/{{expenseId}}/reject
+Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
 

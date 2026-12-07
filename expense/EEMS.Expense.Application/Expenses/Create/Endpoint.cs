@@ -8,6 +8,6 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(command);
             return result.ToHttpResult();
-        });
+        }).RequireAuthorization(p => p.RequireRole(SharedData.AdminRole, SharedData.HrRole, SharedData.PersonnelRole));
     }
 }

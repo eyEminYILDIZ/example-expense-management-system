@@ -1,19 +1,20 @@
-namespace EEMS.Expense.Infrastructure.Persistence;
-
 using EEMS.Expense.Application.Interfaces;
-using Microsoft.EntityFrameworkCore;
+
+namespace EEMS.Expense.Infrastructure.Persistence;
 
 public class UnitOfWork : IUnitOfWork
 {
     private readonly ExpenseDbContext _context;
     public IExpenseRepository ExpenseRepository { get; }
     public ITenantRepository TenantRepository { get; }
+    public IUserRepository UserRepository { get; }
 
-    public UnitOfWork(ExpenseDbContext context)
+    public UnitOfWork(ExpenseDbContext context, IJwtService jwtService)
     {
         _context = context;
-        ExpenseRepository = new ExpenseRepository(_context);
-        TenantRepository = new TenantRepository(_context);
+        ExpenseRepository = new ExpenseRepository(_context, jwtService);
+        TenantRepository = new TenantRepository(_context, jwtService);
+        UserRepository = new UserRepository(_context, jwtService);
     }
 
     public async Task<int> SaveChangesAsync()

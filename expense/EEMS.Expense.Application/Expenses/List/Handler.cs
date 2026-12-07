@@ -1,12 +1,14 @@
-namespace EEMS.Expense.Application.Expenses.ListAll;
+namespace EEMS.Expense.Application.Expenses.List;
 
 public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IJwtService jwtService;
 
-    public Handler(IUnitOfWork dbContext)
+    public Handler(IUnitOfWork dbContext, IJwtService jwtService)
     {
         _unitOfWork = dbContext;
+        this.jwtService = jwtService;
     }
 
     public async Task<Result<List<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)

@@ -7,6 +7,8 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
 {
     public DbSet<Tenant> Tenants { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Role> Roles { get; set; }
+    public DbSet<RoleBinding> RoleBindings { get; set; }
 
     // Expense related entities
     public DbSet<ExpenseRoot> ExpenseRoots { get; set; }

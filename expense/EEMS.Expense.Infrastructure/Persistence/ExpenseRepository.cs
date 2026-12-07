@@ -1,15 +1,18 @@
 namespace EEMS.Expense.Infrastructure.Persistence;
 
 using EEMS.Expense.Application.Interfaces;
+using EEMS.Expense.Application.Temporary;
 using Microsoft.EntityFrameworkCore;
 
 public class ExpenseRepository : IExpenseRepository
 {
     private readonly ExpenseDbContext _context;
+    private readonly IJwtService _jwtService;
 
-    public ExpenseRepository(ExpenseDbContext context)
+    public ExpenseRepository(ExpenseDbContext context, IJwtService jwtService)
     {
         _context = context;
+        _jwtService = jwtService;
     }
 
     public void Create(ExpenseRoot expense)
@@ -26,10 +29,18 @@ public class ExpenseRepository : IExpenseRepository
 
     public Task<List<ExpenseRoot>> GetAll()
     {
-        return _context.ExpenseRoots
+        var currentUser = _jwtService.ParseUserFromJwt();
+        var query = _context.ExpenseRoots
                         .Include(e => e.RequestedBy)
-                        .Where(e => !e.IsDeleted)
-                        .ToListAsync();
+                        .Where(e => !e.IsDeleted);
+
+
+        if (!currentUser.HasRole(SharedData.AdminRole) && !currentUser.HasRole(SharedData.HrRole))
+        {
+            query = query.Where(e => e.RequestedById == currentUser.Id);
+        }
+
+        return query.ToListAsync();
     }
 
     public async Task<ExpenseRoot> GetById(Guid id)

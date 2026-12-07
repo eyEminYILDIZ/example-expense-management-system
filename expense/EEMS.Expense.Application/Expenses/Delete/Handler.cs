@@ -15,6 +15,11 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
+        if (expense.IsDeleted)
+            throw new ValidationException("Expense has already been deleted.");
+
+        // TODO: make sure user deletes it's own expense
+
         // soft delete
         _unitOfWork.ExpenseRepository.Delete(expense);
 

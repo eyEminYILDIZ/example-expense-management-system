@@ -21,7 +21,7 @@ public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TReq
             .ToList();
 
         if (failures.Count != 0)
-            throw new EEMS.Expense.Application.Configurations.Exceptions.ValidationException(failures);
+            throw new EEMS.Expense.Application.Configurations.Exceptions.CustomValidationException(failures);
 
         return await next(cancellationToken);
     }

@@ -12,6 +12,7 @@ public class QueryResponse
     public ExpenseStatus ExpenseStatus { get; set; }
     public double Amount { get; set; }
     public Currency Currency { get; set; }
+    public bool IsApprovableByCurrentUser { get; set; }
     public List<ApprovalResponse> Approvals { get; set; } = new List<ApprovalResponse>();
 
     public class ApprovalResponse

@@ -6,6 +6,8 @@ public interface IExpenseDbContext
 {
     DbSet<Tenant> Tenants { get; }
     DbSet<User> Users { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<RoleBinding> RoleBindings { get; }
 
     // Expense related entities
     DbSet<ExpenseRoot> ExpenseRoots { get; }

@@ -1,4 +1,4 @@
-namespace EEMS.Expense.Application.Expenses.ListAll;
+namespace EEMS.Expense.Application.Expenses.List;
 
 public class Endpoint : IEndpoint
 {
@@ -8,6 +8,6 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(new Query());
             return result.ToHttpResult();
-        });
+        }).RequireAuthorization(p => p.RequireRole(SharedData.AdminRole, SharedData.HrRole, SharedData.PersonnelRole));
     }
 }

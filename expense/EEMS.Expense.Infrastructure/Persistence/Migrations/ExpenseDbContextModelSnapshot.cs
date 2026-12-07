@@ -159,6 +159,75 @@ namespace EEMS.Expense.Infrastructure.Migrations
                     b.ToTable("ExpenseRoots");
                 });
 
+            modelBuilder.Entity("EEMS.Expense.Domain.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("EEMS.Expense.Domain.Entities.RoleBinding", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RoleBindings");
+                });
+
             modelBuilder.Entity("EEMS.Expense.Domain.Entities.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -291,6 +360,33 @@ namespace EEMS.Expense.Infrastructure.Migrations
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("EEMS.Expense.Domain.Entities.RoleBinding", b =>
+                {
+                    b.HasOne("EEMS.Expense.Domain.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EEMS.Expense.Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EEMS.Expense.Domain.Entities.User", "User")
+                        .WithMany("RoleBindings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+
+                    b.Navigation("Tenant");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EEMS.Expense.Domain.Entities.User", b =>
                 {
                     b.HasOne("EEMS.Expense.Domain.Entities.Tenant", "Tenant")
@@ -314,6 +410,11 @@ namespace EEMS.Expense.Infrastructure.Migrations
                     b.Navigation("Expenses");
 
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("EEMS.Expense.Domain.Entities.User", b =>
+                {
+                    b.Navigation("RoleBindings");
                 });
 #pragma warning restore 612, 618
         }

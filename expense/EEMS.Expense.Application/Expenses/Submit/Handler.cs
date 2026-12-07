@@ -15,6 +15,9 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
+        if (expense.ExpenseStatus != ExpenseStatus.Draft)
+            throw new ValidationException("Expense must be in Draft status to be submitted.");
+
         var firstApproval = new ExpenseApproval()
         {
             TenantId = SharedData.CommercialBank_TenantId,

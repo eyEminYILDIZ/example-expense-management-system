@@ -18,6 +18,11 @@ public static class InfrastructureServiceRegistration
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<ICurrentUser, CurrentUser>();
+
+        services.AddSingleton<JwtParameters>(sp =>
+            configuration.GetSection("JwtParameters").Get<JwtParameters>());
+        services.AddScoped<IJwtService, JwtService>();
 
         return services;
     }
