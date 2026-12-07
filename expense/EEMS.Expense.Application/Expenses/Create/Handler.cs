@@ -5,17 +5,17 @@ namespace EEMS.Expense.Application.Expenses.Create;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAuthService _jwtService;
+    private readonly IAuthService _authService;
 
-    public Handler(IUnitOfWork unitOfWork, IAuthService jwtService)
+    public Handler(IUnitOfWork unitOfWork, IAuthService authService)
     {
         _unitOfWork = unitOfWork;
-        _jwtService = jwtService;
+        _authService = authService;
     }
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
-        var currentUser = _jwtService.ParseUserFromJwt();
+        var currentUser = _authService.ParseUserFromJwt();
         var expense = new ExpenseRoot()
         {
             Amount = request.Amount,

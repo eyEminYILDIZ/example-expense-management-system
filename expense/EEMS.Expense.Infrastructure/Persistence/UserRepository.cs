@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore;
 public class UserRepository : IUserRepository
 {
     private readonly ExpenseDbContext _context;
-    private readonly IAuthService _jwtService;
+    private readonly IAuthService _authService;
 
-    public UserRepository(ExpenseDbContext context, IAuthService jwtService)
+    public UserRepository(ExpenseDbContext context, IAuthService authService)
     {
         _context = context;
-        _jwtService = jwtService;
+        _authService = authService;
     }
 
     public void Create(User user)

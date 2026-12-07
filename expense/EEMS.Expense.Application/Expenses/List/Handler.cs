@@ -3,12 +3,12 @@ namespace EEMS.Expense.Application.Expenses.List;
 public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAuthService jwtService;
+    private readonly IAuthService authService;
 
-    public Handler(IUnitOfWork dbContext, IAuthService jwtService)
+    public Handler(IUnitOfWork dbContext, IAuthService authService)
     {
         _unitOfWork = dbContext;
-        this.jwtService = jwtService;
+        this.authService = authService;
     }
 
     public async Task<Result<List<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)

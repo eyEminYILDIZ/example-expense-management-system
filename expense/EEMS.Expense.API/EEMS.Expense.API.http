@@ -1,8 +1,8 @@
 @ApiUrl = http://localhost:5172
-@expenseId = 01a25011-d64b-7579-a4e6-6ec94efdb180
+@expenseId = 01a2528c-4087-7d36-8dbc-c9ae66609a21
 # @userEmail = personnel@commercialbank.com
-# @userEmail = hr@commercialbank.com
-@userEmail = admin@commercialbank.com
+@userEmail = hr@commercialbank.com
+# @userEmail = admin@commercialbank.com
 
 
 ### Users/Login
@@ -60,9 +60,9 @@ Content-Type: application/json
 
 {
     "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
-    "amount": -1,
+    "amount": 300,
     "currency": 0, 
-    "description": "6006TL breakfast with client"
+    "description": "300TL breakfast with client"
 }
 
 ### Update an expense

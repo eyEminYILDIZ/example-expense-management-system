@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 public class ExpenseRepository : IExpenseRepository
 {
     private readonly ExpenseDbContext _context;
-    private readonly IAuthService _jwtService;
+    private readonly IAuthService _authService;
 
-    public ExpenseRepository(ExpenseDbContext context, IAuthService jwtService)
+    public ExpenseRepository(ExpenseDbContext context, IAuthService authService)
     {
         _context = context;
-        _jwtService = jwtService;
+        _authService = authService;
     }
 
     public void Create(ExpenseRoot expense)
@@ -29,7 +29,7 @@ public class ExpenseRepository : IExpenseRepository
 
     public Task<List<ExpenseRoot>> GetAll()
     {
-        var currentUser = _jwtService.ParseUserFromJwt();
+        var currentUser = _authService.ParseUserFromJwt();
         var query = _context.ExpenseRoots
                         .Include(e => e.RequestedBy)
                         .AsQueryable();
@@ -45,7 +45,7 @@ public class ExpenseRepository : IExpenseRepository
 
     public async Task<ExpenseRoot> GetById(Guid id)
     {
-        var currentUser = _jwtService.ParseUserFromJwt();
+        var currentUser = _authService.ParseUserFromJwt();
         var query = _context.ExpenseRoots.Include(e => e.Approvals)
                                           .Include(e => e.RequestedBy)
                                           .Where(e => e.Id == id);

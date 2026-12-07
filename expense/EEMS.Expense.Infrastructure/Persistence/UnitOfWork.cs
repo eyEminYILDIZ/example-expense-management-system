@@ -8,13 +8,15 @@ public class UnitOfWork : IUnitOfWork
     public IExpenseRepository ExpenseRepository { get; }
     public ITenantRepository TenantRepository { get; }
     public IUserRepository UserRepository { get; }
+    public IDomainEventRepository DomainEventRepository { get; }
 
-    public UnitOfWork(ExpenseDbContext context, IAuthService jwtService)
+    public UnitOfWork(ExpenseDbContext context, IAuthService authService)
     {
         _context = context;
-        ExpenseRepository = new ExpenseRepository(_context, jwtService);
-        TenantRepository = new TenantRepository(_context, jwtService);
-        UserRepository = new UserRepository(_context, jwtService);
+        ExpenseRepository = new ExpenseRepository(_context, authService);
+        TenantRepository = new TenantRepository(_context, authService);
+        UserRepository = new UserRepository(_context, authService);
+        DomainEventRepository = new DomainEventRepository(_context, authService);
     }
 
     public async Task<int> SaveChangesAsync()

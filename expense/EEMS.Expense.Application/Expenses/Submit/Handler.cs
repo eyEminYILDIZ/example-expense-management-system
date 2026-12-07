@@ -5,14 +5,17 @@ namespace EEMS.Expense.Application.Expenses.Submit;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuthService _authService;
 
-    public Handler(IUnitOfWork unitOfWork)
+    public Handler(IUnitOfWork unitOfWork, IAuthService authService)
     {
         _unitOfWork = unitOfWork;
+        _authService = authService;
     }
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
+        var currentUser = _authService.ParseUserFromJwt();
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
         if (expense == null)
@@ -63,6 +66,16 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         // change status of expense as pending
         expense.ExpenseStatus = ExpenseStatus.Pending;
         _unitOfWork.ExpenseRepository.Update(expense);
+
+        // create domain event 
+        var domainEvent = new DomainEvent()
+        {
+            Name = ExpenseEvents.ExpenseSubmitted,
+            PrimaryEntityId = expense.Id,
+            CreatedAt = DateTime.UtcNow,
+            CreatedById = currentUser.Id
+        };
+        _unitOfWork.DomainEventRepository.Create(domainEvent);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

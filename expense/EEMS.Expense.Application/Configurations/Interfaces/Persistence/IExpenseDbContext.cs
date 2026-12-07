@@ -13,6 +13,7 @@ public interface IExpenseDbContext
     DbSet<ExpenseRoot> ExpenseRoots { get; }
     DbSet<Category> Categories { get; }
     DbSet<ExpenseApproval> ExpenseApprovals { get; }
+    DbSet<DomainEvent> DomainEvents { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

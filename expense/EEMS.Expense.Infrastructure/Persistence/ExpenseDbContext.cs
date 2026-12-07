@@ -21,6 +21,7 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
     // Expense related entities
     public DbSet<ExpenseRoot> ExpenseRoots { get; set; }
     public DbSet<Category> Categories { get; set; }
+    public DbSet<DomainEvent> DomainEvents { get; set; }
     public DbSet<ExpenseApproval> ExpenseApprovals { get; set; }
 
     public ExpenseDbContext(DbContextOptions<ExpenseDbContext> options, IAuthService authService) : base(options)
@@ -50,6 +51,7 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
         modelBuilder.Entity<RoleBinding>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
         modelBuilder.Entity<ExpenseRoot>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
         modelBuilder.Entity<Category>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
+        modelBuilder.Entity<DomainEvent>().HasQueryFilter(SoftDeleteFilter, e => !e.IsDeleted);
     }
 
     // Must stay an instance method: EF re-reads CurrentTenantId from the context running the query.

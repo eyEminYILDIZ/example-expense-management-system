@@ -3,12 +3,12 @@ namespace EEMS.Expense.Application.Users.Login;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAuthService _jwtService;
+    private readonly IAuthService _authService;
 
-    public Handler(IUnitOfWork unitOfWork, IAuthService jwtService)
+    public Handler(IUnitOfWork unitOfWork, IAuthService authService)
     {
         _unitOfWork = unitOfWork;
-        _jwtService = jwtService;
+        _authService = authService;
     }
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
@@ -18,7 +18,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         if (user == null)
             throw new CustomValidationException("User not found.");
 
-        var jwtToken = _jwtService.GenerateToken(user);
+        var jwtToken = _authService.GenerateToken(user);
 
         return new CommandResponse
         {
