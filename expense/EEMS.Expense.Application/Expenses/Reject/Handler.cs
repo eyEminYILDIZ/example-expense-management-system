@@ -3,15 +3,21 @@ namespace EEMS.Expense.Application.Expenses.Reject;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuthService _jwtService;
 
-    public Handler(IUnitOfWork unitOfWork)
+    public Handler(IUnitOfWork unitOfWork, IAuthService jwtService)
     {
         _unitOfWork = unitOfWork;
+        _jwtService = jwtService;
     }
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
+        var currentUser = _jwtService.ParseUserFromJwt();
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.ExpenseRootId);
+
+        if (expense == null)
+            throw new CustomValidationException("Expense not found");
 
         if (expense.ExpenseStatus != ExpenseStatus.Pending)
             throw new ValidationException("Expense must be in Pending status to be rejected.");
@@ -20,10 +26,16 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         var nextApproval = expense.Approvals.OrderBy(a => a.Index).FirstOrDefault(a => a.ApprovalStatus == ApprovalStatus.Pending);
         if (nextApproval != null)
         {
+            // role checks for approval levels
+            if (nextApproval.Index == 0 && !currentUser.HasRole(Constants.HrRole))
+                throw new ValidationException("Only HR personnel can reject the first level of approval.");
+            else if (nextApproval.Index == 1 && !currentUser.HasRole(Constants.AdminRole))
+                throw new ValidationException("Only Admin can reject the second level of approval.");
+
             nextApproval.ApprovalStatus = ApprovalStatus.Rejected;
             nextApproval.UserMessage = request.UserMessage;
             nextApproval.ApprovalDate = DateTime.UtcNow;
-            nextApproval.ApprovedById = SharedData.CommercialBank_HrUserId;
+            nextApproval.ApprovedById = currentUser.Id;
             _unitOfWork.ExpenseRepository.Update(expense);
         }
 

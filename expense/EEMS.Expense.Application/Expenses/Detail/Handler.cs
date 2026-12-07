@@ -13,6 +13,9 @@ public class Handler : IRequestHandler<Query, Result<QueryResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
+        if (expense == null)
+            throw new CustomValidationException("Expense not found");
+
         return new QueryResponse
         {
             Id = expense.Id,

@@ -15,8 +15,11 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
+        if (expense == null)
+            throw new CustomValidationException("Expense not found");
+
         if (expense.IsDeleted)
-            throw new ValidationException("Expense has already been deleted.");
+            throw new CustomValidationException("Expense has already been deleted.");
 
         // TODO: make sure user deletes it's own expense
 

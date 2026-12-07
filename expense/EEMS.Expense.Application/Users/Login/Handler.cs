@@ -3,9 +3,9 @@ namespace EEMS.Expense.Application.Users.Login;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJwtService _jwtService;
+    private readonly IAuthService _jwtService;
 
-    public Handler(IUnitOfWork unitOfWork, IJwtService jwtService)
+    public Handler(IUnitOfWork unitOfWork, IAuthService jwtService)
     {
         _unitOfWork = unitOfWork;
         _jwtService = jwtService;

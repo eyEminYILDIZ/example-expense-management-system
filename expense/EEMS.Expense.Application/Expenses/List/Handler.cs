@@ -3,9 +3,9 @@ namespace EEMS.Expense.Application.Expenses.List;
 public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJwtService jwtService;
+    private readonly IAuthService jwtService;
 
-    public Handler(IUnitOfWork dbContext, IJwtService jwtService)
+    public Handler(IUnitOfWork dbContext, IAuthService jwtService)
     {
         _unitOfWork = dbContext;
         this.jwtService = jwtService;

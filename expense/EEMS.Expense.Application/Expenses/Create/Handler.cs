@@ -5,14 +5,17 @@ namespace EEMS.Expense.Application.Expenses.Create;
 public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuthService _jwtService;
 
-    public Handler(IUnitOfWork unitOfWork)
+    public Handler(IUnitOfWork unitOfWork, IAuthService jwtService)
     {
         _unitOfWork = unitOfWork;
+        _jwtService = jwtService;
     }
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
+        var currentUser = _jwtService.ParseUserFromJwt();
         var expense = new ExpenseRoot()
         {
             Amount = request.Amount,
@@ -21,8 +24,8 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
             CategoryId = request.CategoryId,
             RequestDate = DateTime.UtcNow,
             ExpenseStatus = ExpenseStatus.Draft,
-            TenantId = SharedData.CommercialBank_TenantId,
-            RequestedById = SharedData.CommercialBank_PersonnelUserId,
+            TenantId = currentUser.TenantId,
+            RequestedById = currentUser.Id,
         };
 
         _unitOfWork.ExpenseRepository.Create(expense);

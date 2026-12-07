@@ -9,6 +9,6 @@ public class Endpoint : IEndpoint
             command.ExpenseRootId = expenseId;
             var result = await mediator.Send(command);
             return result.ToHttpResult();
-        }).RequireAuthorization(p => p.RequireRole(SharedData.AdminRole, SharedData.HrRole));
+        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole));
     }
 }

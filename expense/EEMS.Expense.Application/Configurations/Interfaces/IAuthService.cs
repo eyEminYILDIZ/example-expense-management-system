@@ -1,6 +1,6 @@
 namespace EEMS.Expense.Application.Interfaces;
 
-public interface IJwtService
+public interface IAuthService
 {
     string GenerateToken(User user);
     ICurrentUser ParseUserFromJwt();

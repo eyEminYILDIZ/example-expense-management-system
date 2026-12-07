@@ -13,10 +13,11 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
-        if (expense.ExpenseStatus != ExpenseStatus.Draft)
-            throw new ValidationException("Expense must be in Draft status to be updated.");
+        if (expense == null)
+            throw new CustomValidationException("Expense not found");
 
-        // TODO: check the current user is expense creator
+        if (expense.ExpenseStatus != ExpenseStatus.Draft)
+            throw new CustomValidationException("Expense must be in Draft status to be updated.");
 
         // update properties
         expense.Amount = request.Amount;

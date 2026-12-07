@@ -9,7 +9,7 @@ public class UnitOfWork : IUnitOfWork
     public ITenantRepository TenantRepository { get; }
     public IUserRepository UserRepository { get; }
 
-    public UnitOfWork(ExpenseDbContext context, IJwtService jwtService)
+    public UnitOfWork(ExpenseDbContext context, IAuthService jwtService)
     {
         _context = context;
         ExpenseRepository = new ExpenseRepository(_context, jwtService);

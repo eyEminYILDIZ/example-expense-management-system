@@ -22,7 +22,7 @@ public static class InfrastructureServiceRegistration
 
         services.AddSingleton<JwtParameters>(sp =>
             configuration.GetSection("JwtParameters").Get<JwtParameters>());
-        services.AddScoped<IJwtService, JwtService>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }

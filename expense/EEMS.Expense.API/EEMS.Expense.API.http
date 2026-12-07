@@ -1,7 +1,7 @@
 @ApiUrl = http://localhost:5172
 @expenseId = 01a25011-d64b-7579-a4e6-6ec94efdb180
-# @userEmail = personnel@commercialbank.com
-@userEmail = hr@commercialbank.com
+@userEmail = personnel@commercialbank.com
+# @userEmail = hr@commercialbank.com
 # @userEmail = admin@commercialbank.com
 
 

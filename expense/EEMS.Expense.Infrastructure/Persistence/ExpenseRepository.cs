@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 public class ExpenseRepository : IExpenseRepository
 {
     private readonly ExpenseDbContext _context;
-    private readonly IJwtService _jwtService;
+    private readonly IAuthService _jwtService;
 
-    public ExpenseRepository(ExpenseDbContext context, IJwtService jwtService)
+    public ExpenseRepository(ExpenseDbContext context, IAuthService jwtService)
     {
         _context = context;
         _jwtService = jwtService;
@@ -35,7 +35,7 @@ public class ExpenseRepository : IExpenseRepository
                         .Where(e => !e.IsDeleted);
 
 
-        if (!currentUser.HasRole(SharedData.AdminRole) && !currentUser.HasRole(SharedData.HrRole))
+        if (!currentUser.HasRole(Constants.AdminRole) && !currentUser.HasRole(Constants.HrRole))
         {
             query = query.Where(e => e.RequestedById == currentUser.Id);
         }
@@ -45,10 +45,17 @@ public class ExpenseRepository : IExpenseRepository
 
     public async Task<ExpenseRoot> GetById(Guid id)
     {
-        return await _context.ExpenseRoots.Include(e => e.Approvals)
+        var currentUser = _jwtService.ParseUserFromJwt();
+        var query = _context.ExpenseRoots.Include(e => e.Approvals)
                                           .Include(e => e.RequestedBy)
-                                          .Where(e => e.Id == id && !e.IsDeleted)
-                                          .FirstOrDefaultAsync();
+                                          .Where(e => e.Id == id);
+
+        if (!currentUser.HasRole(Constants.AdminRole) && !currentUser.HasRole(Constants.HrRole))
+        {
+            query = query.Where(e => e.RequestedById == currentUser.Id);
+        }
+
+        return await query.FirstOrDefaultAsync();
     }
 
     public async Task<List<ExpenseRoot>> GetByUserId(Guid userId)
@@ -56,7 +63,7 @@ public class ExpenseRepository : IExpenseRepository
         return await _context.ExpenseRoots
                              .Include(e => e.Approvals)
                              .Include(e => e.RequestedBy)
-                             .Where(e => e.RequestedById == userId && !e.IsDeleted)
+                             .Where(e => e.RequestedById == userId)
                              .ToListAsync();
     }
 

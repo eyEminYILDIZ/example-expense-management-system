@@ -62,9 +62,9 @@ public class Seeder
     {
         var roles = new List<Role>()
         {
-            new Role() { Id = AdminRoleId, Name = SharedData.AdminRole, Description="Administrator role with full access" },
-            new Role() { Id = HrRoleId, Name = SharedData.HrRole, Description="Human Resources role with HR related permissions" },
-            new Role() { Id = PersonnelRoleId, Name = SharedData.PersonnelRole, Description="Personnel role with limited access to personal data" }
+            new Role() { Id = AdminRoleId, Name = Constants.AdminRole, Description="Administrator role with full access" },
+            new Role() { Id = HrRoleId, Name = Constants.HrRole, Description="Human Resources role with HR related permissions" },
+            new Role() { Id = PersonnelRoleId, Name = Constants.PersonnelRole, Description="Personnel role with limited access to personal data" }
         };
 
         var rolesOnDb = await _dbContext.Roles.ToListAsync();

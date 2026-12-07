@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 public class TenantRepository : ITenantRepository
 {
     private readonly ExpenseDbContext _context;
-    private readonly IJwtService _jwtService;
+    private readonly IAuthService _jwtService;
 
-    public TenantRepository(ExpenseDbContext context, IJwtService jwtService)
+    public TenantRepository(ExpenseDbContext context, IAuthService jwtService)
     {
         _context = context;
         _jwtService = jwtService;

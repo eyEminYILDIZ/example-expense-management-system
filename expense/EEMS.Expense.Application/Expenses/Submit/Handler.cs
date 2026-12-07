@@ -15,12 +15,15 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
     {
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
+        if (expense == null)
+            throw new CustomValidationException("Expense not found");
+
         if (expense.ExpenseStatus != ExpenseStatus.Draft)
-            throw new ValidationException("Expense must be in Draft status to be submitted.");
+            throw new CustomValidationException("Expense must be in Draft status to be submitted.");
 
         var firstApproval = new ExpenseApproval()
         {
-            TenantId = SharedData.CommercialBank_TenantId,
+            TenantId = expense.TenantId,
             ExpenseRootId = expense.Id,
             Index = 0,
             ApprovalStatus = ApprovalStatus.Pending,
@@ -49,7 +52,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
             // add new approval for admin level
             var adminApproval = new ExpenseApproval()
             {
-                TenantId = SharedData.CommercialBank_TenantId,
+                TenantId = expense.TenantId,
                 ExpenseRootId = expense.Id,
                 Index = 1,
                 ApprovalStatus = ApprovalStatus.Pending,

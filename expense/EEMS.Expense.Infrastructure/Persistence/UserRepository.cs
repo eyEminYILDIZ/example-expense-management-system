@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 public class UserRepository : IUserRepository
 {
     private readonly ExpenseDbContext _context;
-    private readonly IJwtService _jwtService;
+    private readonly IAuthService _jwtService;
 
-    public UserRepository(ExpenseDbContext context, IJwtService jwtService)
+    public UserRepository(ExpenseDbContext context, IAuthService jwtService)
     {
         _context = context;
         _jwtService = jwtService;

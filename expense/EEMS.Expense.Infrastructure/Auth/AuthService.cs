@@ -6,13 +6,13 @@ using System.Text;
 
 namespace EEMS.Expense.Infrastructure.Auth;
 
-public class JwtService : IJwtService
+public class AuthService : IAuthService
 {
     private readonly JwtParameters _jwtParameters;
 
     private readonly IHttpContextAccessor _accessor;
 
-    public JwtService(JwtParameters jwtParameters, IHttpContextAccessor accessor)
+    public AuthService(JwtParameters jwtParameters, IHttpContextAccessor accessor)
     {
         _jwtParameters = jwtParameters;
         _accessor = accessor;
