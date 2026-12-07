@@ -50,7 +50,9 @@ docker compose down -v
 
 ## Migrations
 
-In Expense:
+Programs apply automatically the necessary database migrations for each service. This ensures that the database schema is up-to-date with the application's requirements.
+
+Manual migration create/apply in Expense service:
 
 ```sh
 cd expense/EEMS.Expense.Infrastructure

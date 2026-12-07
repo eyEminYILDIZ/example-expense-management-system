@@ -4,7 +4,6 @@ public class Command : IRequest<Result<CommandResponse>>
 {
     public Guid ExpenseRootId { get; set; }
     public string UserMessage { get; set; }
-    public ApprovalStatus ApprovalStatus { get; set; }
 }
 
 public class CommandResponse

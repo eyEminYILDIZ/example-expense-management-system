@@ -19,24 +19,15 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         var nextApproval = expense.Approvals.OrderBy(a => a.Index).FirstOrDefault(a => a.ApprovalStatus == ApprovalStatus.Pending);
         if (nextApproval != null)
         {
-            nextApproval.ApprovalStatus = request.ApprovalStatus;
+            nextApproval.ApprovalStatus = ApprovalStatus.Rejected;
             nextApproval.UserMessage = request.UserMessage;
             nextApproval.ApprovalDate = DateTime.UtcNow;
             nextApproval.ApprovedById = SharedData.CommercialBank_HrUserId;
             _unitOfWork.ExpenseRepository.Update(expense);
         }
 
-        // detect expense root status
-        if (request.ApprovalStatus == ApprovalStatus.Rejected)
-        {
-            expense.ExpenseStatus = ExpenseStatus.Rejected;
-            _unitOfWork.ExpenseRepository.Update(expense);
-        }
-        else if (expense.Approvals.All(a => a.ApprovalStatus == ApprovalStatus.Approved))
-        {
-            expense.ExpenseStatus = ExpenseStatus.Approved;
-            _unitOfWork.ExpenseRepository.Update(expense);
-        }
+        expense.ExpenseStatus = ExpenseStatus.Rejected;
+        _unitOfWork.ExpenseRepository.Update(expense);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

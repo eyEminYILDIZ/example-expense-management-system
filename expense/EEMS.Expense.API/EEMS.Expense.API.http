@@ -29,7 +29,7 @@ Content-Type: application/json
 
 {
     "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
-    "amount": 6006,
+    "amount": -1,
     "currency": 0, 
     "description": "6006TL breakfast with client"
 }
@@ -66,7 +66,6 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "approvalStatus": 1,
     "userMessage": "Approved by HR"
 }
 
@@ -79,6 +78,5 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "approvalStatus": 2,
-    "userMessage": "Rejected by HR"
+    "userMessage": "Rejected by HR due to current amount is exceeding the limit"
 }

@@ -15,6 +15,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseApplicationExceptionHandling();
 app.UseHttpsRedirection();
 
 // migration apply ve seeding
