@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/expense/">
+    <Project Path="expense/EEMS.Expense.API/EEMS.Expense.API.csproj" />
+    <Project Path="expense/EEMS.Expense.Application/EEMS.Expense.Application.csproj" />
+    <Project Path="expense/EEMS.Expense.Domain/EEMS.Expense.Domain.csproj" />
+    <Project Path="expense/EEMS.Expense.Infrastructure/EEMS.Expense.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/notification/">
+    <Project Path="notification/EEMS.Notification.API/EEMS.Notification.API.csproj" />
+    <Project Path="notification/EEMS.Notification.Application/EEMS.Notification.Application.csproj" />
+    <Project Path="notification/EEMS.Notification.Domain/EEMS.Notification.Domain.csproj" />
+    <Project Path="notification/EEMS.Notification.Infrastructure/EEMS.Notification.Infrastructure.csproj" />
+  </Folder>
+</Solution>

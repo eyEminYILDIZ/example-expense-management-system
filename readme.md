@@ -1,0 +1,59 @@
+# Example - Enterprise Expense Management System
+
+The infrastructure services needed for the development environment are started with `docker-compose.yaml`.
+
+## Services
+
+| Service                                      | Address                                            | Credentials                                                         |
+| -------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| **postgres** (16-alpine)                     | `localhost:5432`                                   | user `expense_user`, password `expense_pass`, database `expense_db` |
+| **pgadmin**                                  | http://localhost:5050                              | `admin@example.com` / `admin`                                       |
+| **rabbitmq** (management image, UI included) | AMQP: `localhost:5672`, UI: http://localhost:15672 | `guest` / `guest`                                                   |
+
+## Databases
+
+Postgres creates two databases, each with its own dedicated user:
+
+| Database          | User                | Password            | Created by                                      |
+| ----------------- | ------------------- | ------------------- | ----------------------------------------------- |
+| `expense_db`      | `expense_user`      | `expense_pass`      | `POSTGRES_*` variables in `docker-compose.yaml` |
+| `notification_db` | `notification_user` | `notification_pass` | `init-db/01-create-databases.sql`               |
+
+Each user can connect only to its own database. To add or rename databases and users, edit the SQL file.
+
+> Scripts in `init-db/` run only when the Postgres volume is first created. After changing them, recreate the volume with `docker compose down -v` and then `docker compose up -d`.
+
+## Getting Started
+
+```bash
+docker compose up -d
+```
+
+To stop the services:
+
+```bash
+docker compose down
+```
+
+To remove everything, including volumes:
+
+```bash
+docker compose down -v
+```
+
+## Notes
+
+- Each service has a persistent volume, so data is kept even if the containers are removed.
+- Postgres and RabbitMQ have healthchecks. pgAdmin starts after Postgres is healthy.
+- The usernames and passwords are example values. In a real environment, move them to a `.env` file and change them.
+- When adding a server in pgAdmin, use `postgres` as the host, not `localhost`. Both run on the same Docker network, so they reach each other by service name.
+
+## Migrations
+
+In Expense:
+
+```sh
+cd expense/EEMS.Expense.Infrastructure
+dotnet ef migrations add Initial_Migration -s ../EEMS.Expense.API
+dotnet ef database update -s ../EEMS.Expense.API
+```

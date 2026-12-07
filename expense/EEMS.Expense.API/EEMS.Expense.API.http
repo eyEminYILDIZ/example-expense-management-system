@@ -1,0 +1,84 @@
+@EEMS.Expense.API_HostAddress = http://localhost:5172
+@expenseId = 01a25011-d64b-7579-a4e6-6ec94efdb180
+
+
+### Get all expenses
+
+GET {{EEMS.Expense.API_HostAddress}}/expenses/
+Accept: application/json
+
+
+### Get expense details by ID
+
+GET {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+Accept: application/json
+
+
+
+### Delete an expense
+
+DELETE {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+Accept: application/json
+
+
+### Create a new expense
+
+POST {{EEMS.Expense.API_HostAddress}}/expenses
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 6006,
+    "currency": 0, 
+    "description": "6006TL breakfast with client"
+}
+
+### Update an expense
+
+PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 6007,
+    "currency": 0, 
+    "description": "6007TL / 6006TL breakfast with client"
+}
+
+
+### Submit an expense
+
+POST {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/submit
+Accept: application/json
+Content-Type: application/json
+
+{
+    "id": "{{expenseId}}"
+}
+
+### Approve an expense
+
+PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/approve
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "approvalStatus": 1,
+    "userMessage": "Approved by HR"
+}
+
+
+### Reject an expense
+
+PUT {{EEMS.Expense.API_HostAddress}}/expenses/{{expenseId}}/reject
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "approvalStatus": 2,
+    "userMessage": "Rejected by HR"
+}

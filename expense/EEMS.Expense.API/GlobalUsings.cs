@@ -1,0 +1,11 @@
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.EntityFrameworkCore;
+// domain layer
+global using EEMS.Expense.Domain.Entities;
+global using EEMS.Expense.Domain.Enums;
+// application layer
+global using EEMS.Expense.Application.Interfaces;
+global using EEMS.Expense.Application.Configurations;
+// infrastructure layer
+global using EEMS.Expense.Infrastructure.Persistence;
+global using EEMS.Expense.Infrastructure.Configurations;

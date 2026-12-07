@@ -1,0 +1,85 @@
+﻿using EEMS.Expense.Domain.Base;
+using Microsoft.EntityFrameworkCore;
+
+namespace EEMS.Expense.Infrastructure.Persistence;
+
+public class ExpenseDbContext : DbContext, IExpenseDbContext
+{
+    public DbSet<Tenant> Tenants { get; set; }
+    public DbSet<User> Users { get; set; }
+
+    // Expense related entities
+    public DbSet<ExpenseRoot> ExpenseRoots { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<ExpenseApproval> ExpenseApprovals { get; set; }
+
+    public ExpenseDbContext(DbContextOptions<ExpenseDbContext> options) : base(options)
+    {
+        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+        AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
+
+        this.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+        this.ChangeTracker.AutoDetectChangesEnabled = false;
+    }
+
+    protected override void OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+
+    public override int SaveChanges()
+    {
+        AddTimestamps();
+        return base.SaveChanges();
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        AddTimestamps();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        AddTimestamps();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        AddTimestamps();
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void AddTimestamps()
+    {
+        var normalEntities = ChangeTracker.Entries()
+            .Where(x => x.Entity is ITrackableEntity && (x.State == EntityState.Added || x.State == EntityState.Modified || x.State == EntityState.Deleted));
+
+        foreach (var entity in normalEntities)
+        {
+            if (entity.State == EntityState.Added)
+            {
+                ((ITrackableEntity)entity.Entity).CreatedAt = DateTime.UtcNow;
+            }
+            else if (entity.State == EntityState.Modified)
+            {
+                ((ITrackableEntity)entity.Entity).UpdatedAt = DateTime.UtcNow;
+            }
+            else if (entity.State == EntityState.Deleted)
+            {
+                ((ITrackableEntity)entity.Entity).DeletedAt = DateTime.UtcNow;
+            }
+        }
+    }
+
+    public void DetachAllEntities()
+    {
+        var undetachedEntriesCopy = this.ChangeTracker.Entries()
+            .Where(e => e.State != EntityState.Detached)
+            .ToList();
+
+        foreach (var entry in undetachedEntriesCopy)
+            entry.State = EntityState.Detached;
+    }
+}

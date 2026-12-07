@@ -1,0 +1,24 @@
+using EEMS.Expense.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EEMS.Expense.Infrastructure.Configurations;
+
+public static class InfrastructureServiceRegistration
+{
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddDbContext<IExpenseDbContext, ExpenseDbContext>(opt =>
+        {
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            opt.UseNpgsql(connectionString);
+        });
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        return services;
+    }
+}
