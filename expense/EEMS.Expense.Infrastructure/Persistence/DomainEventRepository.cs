@@ -32,6 +32,15 @@ public class DomainEventRepository : IDomainEventRepository
                         .ToListAsync();
     }
 
+    public Task<List<DomainEvent>> GetPendingEventsChunk(int count)
+    {
+        return _context.DomainEvents
+                        .Where(de => !de.IsPublished && !de.IsDeleted)
+                        .OrderBy(de => de.CreatedAt)
+                        .Take(count)
+                        .ToListAsync();
+    }
+
     public async Task<DomainEvent> GetById(Guid id)
     {
         return await _context.DomainEvents

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using EEMS.Expense.Infrastructure.Auth;
+using EEMS.Expense.API.BackgroundJobs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,10 +13,10 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddOpenApi();
 
+
 // Authorization Setup
 var jwt = builder.Configuration.GetSection("JwtParameters").Get<JwtParameters>()!;
 builder.Services.AddSingleton(jwt);
-
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -35,6 +36,9 @@ builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build());
+
+
+builder.Services.AddHostedService<DomainEventPullingPublisher>();
 
 var app = builder.Build();
 
