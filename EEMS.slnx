@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/common/">
+    <Project Path="common/EEMS.Common.Contracts/EEMS.Common.Contracts.csproj" />
+  </Folder>
   <Folder Name="/expense/">
     <Project Path="expense/EEMS.Expense.API/EEMS.Expense.API.csproj" />
     <Project Path="expense/EEMS.Expense.Application/EEMS.Expense.Application.csproj" />

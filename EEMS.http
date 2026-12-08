@@ -1,0 +1,125 @@
+@ExpenseApiUrl = http://localhost:5172
+@NotificationApiUrl = http://localhost:5269
+@expenseId = 01a2529d-fc89-7404-b64d-69bf7bb84511
+# @userEmail = personnel@commercialbank.com
+@userEmail = hr@commercialbank.com
+# @userEmail = admin@commercialbank.com
+
+
+### Users/Login
+# @name login
+
+POST {{ExpenseApiUrl}}/users/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "{{userEmail}}"
+}
+
+### Capture Token
+
+@JwtToken =  {{login.response.body.$.data.jwtToken}}
+
+
+### Get all notifications
+
+GET {{NotificationApiUrl}}/notifications
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+### Get all users
+
+GET {{ExpenseApiUrl}}/users
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+
+### Get all expenses
+
+GET {{ExpenseApiUrl}}/expenses
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+### Get expense details by ID
+
+GET {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+
+### Delete an expense
+
+DELETE {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+### Create a new expense
+
+POST {{ExpenseApiUrl}}/expenses
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 300,
+    "currency": 0, 
+    "description": "300TL breakfast with client"
+}
+
+### Update an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 6007,
+    "currency": 0, 
+    "description": "6007TL / 6006TL breakfast with client"
+}
+
+
+### Submit an expense
+
+POST {{ExpenseApiUrl}}/expenses/{{expenseId}}/submit
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "id": "{{expenseId}}"
+}
+
+### Approve an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/approve
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Approved by HR"
+}
+
+
+### Reject an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/reject
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Rejected by HR due to current amount is exceeding the limit"
+}

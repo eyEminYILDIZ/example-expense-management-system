@@ -1,6 +1,26 @@
-@EEMS.Notification.API_HostAddress = http://localhost:5269
+@ApiUrl = http://localhost:5269
+@ExpenseApiUrl = http://localhost:5172
+@userEmail = personnel@commercialbank.com
 
-GET {{EEMS.Notification.API_HostAddress}}/weatherforecast/
+
+### Login (on the Expense API)
+# @name login
+
+POST {{ExpenseApiUrl}}/users/login
 Accept: application/json
+Content-Type: application/json
 
-###
+{
+    "email": "{{userEmail}}"
+}
+
+### Capture Token
+
+@JwtToken =  {{login.response.body.$.data.jwtToken}}
+
+
+### Get my notifications
+
+GET {{ApiUrl}}/notifications
+Authorization: Bearer {{JwtToken}}
+Accept: application/json

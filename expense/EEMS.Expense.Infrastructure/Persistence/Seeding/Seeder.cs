@@ -1,4 +1,3 @@
-using EEMS.Expense.Application.Temporary;
 using Microsoft.EntityFrameworkCore;
 
 namespace EEMS.Expense.Infrastructure.Persistence;
@@ -13,10 +12,10 @@ public class Seeder
     private static readonly Guid PersonnelRoleId = Guid.Parse("b1c2d3e4-f5a6-7890-1234-56789abcdef2");
 
     private static readonly Guid CommercialBank_AdminUserId = Guid.Parse("d290f1ee-6c54-4b01-90e6-d701748f0851");
-    private static readonly Guid TextileFactory_AdminUserId = Guid.Parse("d290f1ee-6c54-4b01-90e6-d701748f0852");
     private static readonly Guid CommercialBank_HrUserId = Guid.Parse("4e36a67c-20e8-4460-a3fb-c3a59a970368");
-    private static readonly Guid TextileFactory_HrUserId = Guid.Parse("4e36a67c-20e8-4460-a3fb-c3a59a970369");
     private static readonly Guid CommercialBank_PersonnelUserId = Guid.Parse("b9868029-567c-42cb-99c4-76408be06e6b");
+    private static readonly Guid TextileFactory_AdminUserId = Guid.Parse("d290f1ee-6c54-4b01-90e6-d701748f0852");
+    private static readonly Guid TextileFactory_HrUserId = Guid.Parse("4e36a67c-20e8-4460-a3fb-c3a59a970369");
     private static readonly Guid TextileFactory_PersonnelUserId = Guid.Parse("b9868029-567c-42cb-99c4-76408be06e6c");
 
     private static readonly Guid CommercialBank_TravelCategoryId = Guid.Parse("1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a");

@@ -1,14 +1,15 @@
-@ApiUrl = http://localhost:5172
+@ExpenseApiUrl = http://localhost:5172
+@NotificationApiUrl = http://localhost:5269
 @expenseId = 01a2529d-fc89-7404-b64d-69bf7bb84511
-@userEmail = personnel@commercialbank.com
-# @userEmail = hr@commercialbank.com
+# @userEmail = personnel@commercialbank.com
+@userEmail = hr@commercialbank.com
 # @userEmail = admin@commercialbank.com
 
 
 ### Users/Login
 # @name login
 
-POST {{ApiUrl}}/users/login
+POST {{ExpenseApiUrl}}/users/login
 Accept: application/json
 Content-Type: application/json
 
@@ -21,9 +22,16 @@ Content-Type: application/json
 @JwtToken =  {{login.response.body.$.data.jwtToken}}
 
 
+### Get all notifications
+
+GET {{NotificationApiUrl}}/notifications
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
 ### Get all users
 
-GET {{ApiUrl}}/users
+GET {{ExpenseApiUrl}}/users
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
@@ -31,14 +39,14 @@ Accept: application/json
 
 ### Get all expenses
 
-GET {{ApiUrl}}/expenses
+GET {{ExpenseApiUrl}}/expenses
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
 ### Get expense details by ID
 
-GET {{ApiUrl}}/expenses/{{expenseId}}
+GET {{ExpenseApiUrl}}/expenses/{{expenseId}}
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
@@ -46,14 +54,14 @@ Accept: application/json
 
 ### Delete an expense
 
-DELETE {{ApiUrl}}/expenses/{{expenseId}}
+DELETE {{ExpenseApiUrl}}/expenses/{{expenseId}}
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
 ### Create a new expense
 
-POST {{ApiUrl}}/expenses
+POST {{ExpenseApiUrl}}/expenses
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
@@ -67,7 +75,7 @@ Content-Type: application/json
 
 ### Update an expense
 
-PUT {{ApiUrl}}/expenses/{{expenseId}}
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
@@ -82,7 +90,7 @@ Content-Type: application/json
 
 ### Submit an expense
 
-POST {{ApiUrl}}/expenses/{{expenseId}}/submit
+POST {{ExpenseApiUrl}}/expenses/{{expenseId}}/submit
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
@@ -93,7 +101,7 @@ Content-Type: application/json
 
 ### Approve an expense
 
-PUT {{ApiUrl}}/expenses/{{expenseId}}/approve
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/approve
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json
@@ -106,7 +114,7 @@ Content-Type: application/json
 
 ### Reject an expense
 
-PUT {{ApiUrl}}/expenses/{{expenseId}}/reject
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/reject
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 Content-Type: application/json

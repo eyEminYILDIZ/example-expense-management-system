@@ -1,7 +1,6 @@
 namespace EEMS.Expense.Infrastructure.Persistence;
 
 using EEMS.Expense.Application.Interfaces;
-using EEMS.Expense.Application.Temporary;
 using Microsoft.EntityFrameworkCore;
 
 public class ExpenseRepository : IExpenseRepository

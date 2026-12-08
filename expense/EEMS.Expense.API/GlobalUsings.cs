@@ -9,3 +9,6 @@ global using EEMS.Expense.Application.Configurations;
 // infrastructure layer
 global using EEMS.Expense.Infrastructure.Persistence;
 global using EEMS.Expense.Infrastructure.Configurations;
+global using EEMS.Common.Contracts.Messaging;
+global using EEMS.Common.Contracts.Api;
+global using EEMS.Common.Contracts.Auth;

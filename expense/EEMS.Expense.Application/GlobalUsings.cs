@@ -8,7 +8,7 @@ global using FluentValidation;
 
 global using EEMS.Expense.Domain.Entities;
 global using EEMS.Expense.Domain.Enums;
-global using EEMS.Expense.Domain.Events;
 global using EEMS.Expense.Application.Configurations;
-global using EEMS.Expense.Application.Configurations.Exceptions;
-global using EEMS.Expense.Application.Temporary;
+global using EEMS.Common.Contracts.Messaging;
+global using EEMS.Common.Contracts.Api;
+global using EEMS.Common.Contracts.Auth;

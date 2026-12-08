@@ -36,6 +36,18 @@
                 "${workspaceFolder}/expense/EEMS.Expense.API/EEMS.Expense.API.csproj"
             ],
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "watch-notification",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "watch",
+                "run",
+                "--project",
+                "${workspaceFolder}/notification/EEMS.Notification.API/EEMS.Notification.API.csproj"
+            ],
+            "problemMatcher": "$msCompile"
         }
     ]
 }

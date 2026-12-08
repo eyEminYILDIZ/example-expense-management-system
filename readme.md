@@ -50,7 +50,7 @@ docker compose down -v
 
 ## Messaging
 
-The Expense service reads pending domain events from its outbox table and publishes them to RabbitMQ. Settings are in the `MessageBusParameters` section of `appsettings.Development.json`.
+The Expense service reads pending domain events from its outbox table and publishes them to RabbitMQ. The Notification service consumes them and records each `eventId` in its `ProcessedDomainEvents` table (inbox pattern). Settings are in the `MessageBusParameters` section of each API's `appsettings.Development.json`.
 
 | Item     | Value                                                                  |
 | -------- | ---------------------------------------------------------------------- |
@@ -59,7 +59,7 @@ The Expense service reads pending domain events from its outbox table and publis
 | Routing  | `expense.submitted`, `expense.approved`, `expense.rejected`            |
 | Body     | JSON: `eventId`, `eventName`, `expenseId`, `approvalId`, `userMessage`, `triggeredById`, `occurredAt` |
 
-Delivery is at least once, so consumers should ignore an `eventId` they have already processed.
+Delivery is at least once, so an already processed `eventId` is skipped.
 
 ## Migrations
 
@@ -71,4 +71,12 @@ Manual migration create/apply in Expense service:
 cd expense/EEMS.Expense.Infrastructure
 dotnet ef migrations add Initial_Migration -s ../EEMS.Expense.API
 dotnet ef database update -s ../EEMS.Expense.API
+```
+
+Manual migration create/apply in Notification service:
+
+```sh
+cd notification/EEMS.Notification.Infrastructure
+dotnet ef migrations add Initial_Migration -s ../EEMS.Notification.API -o Persistence/Migrations
+dotnet ef database update -s ../EEMS.Notification.API
 ```

@@ -1,10 +1,8 @@
 using System.Reflection;
-using EEMS.Expense.API.Routes;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
-using EEMS.Expense.Infrastructure.Auth;
 using EEMS.Expense.API.BackgroundJobs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,7 +37,6 @@ builder.Services.AddAuthorizationBuilder()
 
 
 builder.Services.AddHostedService<DomainEventPullingPublisher>();
-builder.Services.AddHostedService<DomainEventConsumer>();
 
 var app = builder.Build();
 
@@ -64,6 +61,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 // register agent endpoint
-RegisterRoutes.MapRoutes(app, Assembly.GetAssembly(typeof(EEMS.Expense.Application.Interfaces.IEndpoint)));
+RegisterRoutes.MapRoutes(app, Assembly.GetAssembly(typeof(ApplicationServiceRegistration)));
 
 app.Run();
