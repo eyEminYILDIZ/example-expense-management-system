@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace EEMS.Common.Contracts.Api;
 
-public class ValidationExceptionHandler : IExceptionHandler
+public class ValidationExceptionHandler(ILogger<ValidationExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
@@ -16,8 +17,13 @@ public class ValidationExceptionHandler : IExceptionHandler
             _ => null
         };
 
+        // unhandled exceptions are logged by the exception handler middleware itself
         if (response == null)
             return false;
+
+        // the exception carries the details that are not returned to the client
+        logger.LogWarning(exception, "{Method} {Path} failed with {StatusCode}: {Errors}",
+            context.Request.Method, context.Request.Path, response.StatusCode, string.Join(" | ", response.Error!));
 
         context.Response.StatusCode = response.StatusCode;
         await context.Response.WriteAsJsonAsync(response, cancellationToken);

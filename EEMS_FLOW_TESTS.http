@@ -139,10 +139,12 @@ Content-Type: application/json
 
 {
     "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
-    "amount": 5554,
+    "amount": 8430,
     "currency": 0, 
-    "description": "5554TL breakfast with client"
+    "description": "8439TL breakfast with client"
 }
+
+### Capture Expense Id
 
 @expenseId = {{CreateExpense.response.body.$.data.id}}
 
@@ -259,7 +261,7 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "userMessage": "Rejected by Personnel"
+    "userMessage": "Rejected by Personnel due to budget constraints"
 }
 
 #---------------------------------------------------------------------------------------------------
@@ -272,7 +274,7 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "userMessage": "Rejected by HR"
+    "userMessage": "Rejected by HR due to budget constraints"
 }
 
 #---------------------------------------------------------------------------------------------------
@@ -285,7 +287,7 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "userMessage": "Rejected by Admin"
+    "userMessage": "Rejected by Admin due to budget constraints"
 }
 
 

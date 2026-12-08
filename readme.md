@@ -33,7 +33,7 @@ A multi-tenant expense approval system built with .NET 10: an Expense API and a 
 
 ## Topology
 
-![Topology](_docs/topology.png)
+![Topology](_docs/diagrams/topology.png)
 
 | Folder          | Contents                                                          |
 | --------------- | ----------------------------------------------------------------- |
@@ -44,7 +44,7 @@ A multi-tenant expense approval system built with .NET 10: an Expense API and a 
 
 ## Approval Flow
 
-![Expense state machine](_docs/expense-states.png)
+![Expense state machine](_docs/diagrams/expense-states.png)
 
 An expense moves from `Draft` to `Pending` on submit, and then to `Approved` or `Rejected`. Only drafts can be updated.
 
@@ -53,7 +53,7 @@ An expense moves from `Draft` to `Pending` on submit, and then to `Approved` or 
 
 Other currencies are converted with fixed example rates (1 USD = 50 TRY, 1 EUR = 55 TRY). A rejection at either level rejects the expense.
 
-## Quick Start
+## Quick Start - Running and Testing
 
 Just run the docker compose:
 

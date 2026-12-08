@@ -29,9 +29,9 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 
         // role checks for approval levels
         if (nextApproval.Index == 0 && !currentUser.HasRole(Constants.HrRole))
-            throw new ValidationException("Only HR personnel can approve the first level of approval.");
+            throw new CustomValidationException("Only HR personnel can approve the first level of approval.");
         else if (nextApproval.Index == 1 && !currentUser.HasRole(Constants.AdminRole))
-            throw new ValidationException("Only Admin can approve the second level of approval.");
+            throw new CustomValidationException("Only Admin can approve the second level of approval.");
 
         nextApproval.ApprovalStatus = ApprovalStatus.Approved;
         nextApproval.UserMessage = request.UserMessage;
