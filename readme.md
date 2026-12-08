@@ -1,6 +1,15 @@
 # Example - Enterprise Expense Management System
 
-The infrastructure services needed for the development environment are started with `docker-compose.yaml`.
+`docker-compose.yaml` starts the whole system: both APIs and the infrastructure services they depend on. Only Docker is required.
+
+```bash
+docker compose up --build
+```
+
+`--build` rebuilds the API images, so code changes are not left out.
+
+- Expense API: http://localhost:5001/swagger
+- Notification API: http://localhost:5002/swagger
 
 ## Services
 
@@ -26,8 +35,10 @@ Each user can connect only to its own database. To add or rename databases and u
 ## Getting Started
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
+
+Use `--build` after changing the code, otherwise the existing API images are reused.
 
 To stop the services:
 
@@ -45,10 +56,18 @@ docker compose down -v
 
 Swagger UI is available only in the `Development` environment:
 
-| API              | Swagger UI                    | Run                                                    |
+| API              | Swagger UI                    | Run without Docker                                     |
 | ---------------- | ----------------------------- | ------------------------------------------------------ |
 | Expense API      | http://localhost:5001/swagger | `dotnet run --project expense/EEMS.Expense.API`        |
 | Notification API | http://localhost:5002/swagger | `dotnet run --project notification/EEMS.Notification.API` |
+
+The APIs serve plain HTTP and run in the `Development` environment in Docker too.
+
+To run an API with `dotnet run`, start only the dependencies first, so the ports 5001 and 5002 stay free:
+
+```bash
+docker compose up -d postgres rabbitmq pgadmin
+```
 
 To call protected endpoints, click **Authorize** and paste the JWT without the `Bearer` prefix.
 

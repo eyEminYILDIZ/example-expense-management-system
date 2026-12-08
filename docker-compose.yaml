@@ -13,7 +13,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U expense_user -d expense_db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U expense_user -d expense_db"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -50,6 +50,46 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
+
+  expense-api:
+    build:
+      context: .
+      dockerfile: expense/EEMS.Expense.API/Dockerfile
+    container_name: expense-api
+    restart: unless-stopped
+    environment:
+      # settings come from appsettings.Development.json, only the hosts differ inside Docker
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=expense_db;Username=expense_user;Password=expense_pass
+      MessageBusParameters__HostName: rabbitmq
+    ports:
+      - "5001:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: notification/EEMS.Notification.API/Dockerfile
+    container_name: notification-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=notification_db;Username=notification_user;Password=notification_pass
+      MessageBusParameters__HostName: rabbitmq
+      ExpenseApi__BaseUrl: http://expense-api:8080
+    ports:
+      - "5002:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      expense-api:
+        condition: service_started
 
 volumes:
   postgres_data:

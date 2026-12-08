@@ -46,7 +46,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseApplicationExceptionHandling();
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
