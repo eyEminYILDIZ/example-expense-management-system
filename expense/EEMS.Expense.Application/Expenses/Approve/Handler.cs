@@ -13,7 +13,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
-        var currentUser = _authService.ParseUserFromJwt();
+        var currentUser = _authService.GetCurrentUser();
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.ExpenseRootId);
 
         if (expense == null)
@@ -37,6 +37,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         nextApproval.UserMessage = request.UserMessage;
         nextApproval.ApprovalDate = DateTime.UtcNow;
         nextApproval.ApprovedById = currentUser.Id;
+        _unitOfWork.ExpenseRepository.UpdateApproval(nextApproval);
         _unitOfWork.ExpenseRepository.Update(expense);
 
         // check the overall approval status of the expense

@@ -33,7 +33,8 @@ public class Repository<T> : IRepository<T> where T : class, ICoreEntity
 
     public virtual void Update(T entity)
     {
-        Set.Update(entity);
+        // only this row: Set.Update would also mark the loaded related rows as modified
+        Context.Entry(entity).State = EntityState.Modified;
     }
 
     public virtual void Delete(T entity)
@@ -42,7 +43,7 @@ public class Repository<T> : IRepository<T> where T : class, ICoreEntity
         {
             trackable.IsDeleted = true;
             trackable.DeletedAt = DateTime.UtcNow;
-            Set.Update(entity);
+            Update(entity);
         }
         else
         {

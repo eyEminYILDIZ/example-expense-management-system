@@ -14,7 +14,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
 
     public async Task<Result<CommandResponse>> Handle(Command request, CancellationToken cancellationToken)
     {
-        var currentUser = _authService.ParseUserFromJwt();
+        var currentUser = _authService.GetCurrentUser();
         var expense = await _unitOfWork.ExpenseRepository.GetById(request.Id);
 
         if (expense == null)

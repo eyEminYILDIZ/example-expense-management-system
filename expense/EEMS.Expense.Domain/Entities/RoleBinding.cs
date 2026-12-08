@@ -7,6 +7,9 @@ public class RoleBinding : ITenantEntity, ITrackableEntity
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
+    public Guid? CreatedById { get; set; }
+    public Guid? UpdatedById { get; set; }
+    public Guid? DeletedById { get; set; }
 
     public Guid RoleId { get; set; }
     public Role Role { get; set; }

@@ -11,7 +11,7 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
     private readonly IAuthService _authService;
 
     // Read by the tenant filter on every query. Null (no authenticated user) matches no rows.
-    private Guid? CurrentTenantId => _authService.ParseUserFromJwt()?.TenantId;
+    private Guid? CurrentTenantId => _authService.GetCurrentUser()?.TenantId;
 
     public DbSet<Tenant> Tenants { get; set; }
     public DbSet<User> Users { get; set; }
@@ -68,30 +68,33 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
 
     public override int SaveChanges()
     {
-        AddTimestamps();
+        SetAuditFields();
         return base.SaveChanges();
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        AddTimestamps();
+        SetAuditFields();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default(CancellationToken))
     {
-        AddTimestamps();
+        SetAuditFields();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
     {
-        AddTimestamps();
+        SetAuditFields();
         return await base.SaveChangesAsync(cancellationToken);
     }
 
-    private void AddTimestamps()
+    private void SetAuditFields()
     {
+        // null when there is no authenticated user (seeding, background jobs)
+        var userId = _authService.GetCurrentUser()?.Id;
+
         var normalEntities = ChangeTracker.Entries()
             .Where(x => x.Entity is ITrackableEntity && (x.State == EntityState.Added || x.State == EntityState.Modified || x.State == EntityState.Deleted));
 
@@ -100,14 +103,21 @@ public class ExpenseDbContext : DbContext, IExpenseDbContext
             if (entity.State == EntityState.Added)
             {
                 ((ITrackableEntity)entity.Entity).CreatedAt = DateTime.UtcNow;
+                ((ITrackableEntity)entity.Entity).CreatedById ??= userId;
             }
             else if (entity.State == EntityState.Modified)
             {
                 ((ITrackableEntity)entity.Entity).UpdatedAt = DateTime.UtcNow;
+                ((ITrackableEntity)entity.Entity).UpdatedById = userId;
+
+                // soft delete is saved as a modification
+                if (((ITrackableEntity)entity.Entity).IsDeleted)
+                    ((ITrackableEntity)entity.Entity).DeletedById ??= userId;
             }
             else if (entity.State == EntityState.Deleted)
             {
                 ((ITrackableEntity)entity.Entity).DeletedAt = DateTime.UtcNow;
+                ((ITrackableEntity)entity.Entity).DeletedById = userId;
             }
         }
     }

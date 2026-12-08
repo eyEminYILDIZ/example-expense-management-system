@@ -46,7 +46,7 @@ public class AuthService : IAuthService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public ICurrentUser ParseUserFromJwt()
+    public ICurrentUser GetCurrentUser()
     {
         var principal = _accessor.HttpContext?.User;
         if (principal?.Identity?.IsAuthenticated != true)

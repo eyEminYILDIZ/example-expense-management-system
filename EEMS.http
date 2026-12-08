@@ -2,9 +2,9 @@
 @NotificationApiUrl = http://localhost:5269
 # seeded CommercialBank tenant (see Seeder.cs)
 @tenantId = 8e75b79b-72a0-45a6-9684-0491ba6310bc
-@expenseId = 01a255aa-819c-750e-b146-f2598842f4b1
-# @userEmail = personnel@commercialbank.com
-@userEmail = hr@commercialbank.com
+@expenseId = 01a2560f-065d-7241-b3fe-e92c62f18961
+@userEmail = personnel@commercialbank.com
+# @userEmail = hr@commercialbank.com
 # @userEmail = admin@commercialbank.com
 
 
@@ -98,9 +98,9 @@ Content-Type: application/json
 
 {
     "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
-    "amount": 5555,
+    "amount": 5554,
     "currency": 0, 
-    "description": "5555TL breakfast with client"
+    "description": "5554TL breakfast with client"
 }
 
 ### Update an expense

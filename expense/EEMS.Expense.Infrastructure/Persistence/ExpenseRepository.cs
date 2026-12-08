@@ -16,7 +16,7 @@ public class ExpenseRepository : Repository<ExpenseRoot>, IExpenseRepository
     // only Admin and HR can see other users' expenses
     protected override IQueryable<ExpenseRoot> Query()
     {
-        var currentUser = _authService.ParseUserFromJwt();
+        var currentUser = _authService.GetCurrentUser();
 
         if (currentUser.HasRole(Constants.AdminRole) || currentUser.HasRole(Constants.HrRole))
             return Set;
@@ -40,7 +40,7 @@ public class ExpenseRepository : Repository<ExpenseRoot>, IExpenseRepository
 
     public Task<(List<ExpenseRoot> Items, int TotalCount)> GetPendings(ExpenseFilters? filters, int skip, int take, CancellationToken cancellationToken)
     {
-        var currentUser = _authService.ParseUserFromJwt();
+        var currentUser = _authService.GetCurrentUser();
         var isHr = currentUser.HasRole(Constants.HrRole);
         var isAdmin = currentUser.HasRole(Constants.AdminRole);
 
@@ -114,7 +114,7 @@ public class ExpenseRepository : Repository<ExpenseRoot>, IExpenseRepository
 
     public void UpdateApproval(ExpenseApproval approval)
     {
-        Context.ExpenseApprovals.Update(approval);
+        Context.Entry(approval).State = EntityState.Modified;
     }
 
     public void DeleteApproval(ExpenseApproval approval)

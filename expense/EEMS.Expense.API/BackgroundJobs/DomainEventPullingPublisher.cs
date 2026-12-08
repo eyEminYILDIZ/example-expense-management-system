@@ -32,7 +32,7 @@ public class DomainEventPullingPublisher : BackgroundService
             }
 
             // Introduce a delay to avoid tight loop
-            var delay = processedCount >= ChunkSize ? 50 : 1000;
+            var delay = processedCount >= ChunkSize ? 100 : 5000;
             await Task.Delay(delay, stoppingToken);
         }
     }
