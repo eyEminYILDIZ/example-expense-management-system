@@ -26,11 +26,18 @@ public class UserRepository : IUserRepository
         _context.Users.Update(user);
     }
 
-    public Task<List<User>> GetAll()
+    public async Task<(List<User> Items, int TotalCount)> GetAll(int skip, int take, CancellationToken cancellationToken)
     {
-        return _context.Users
-                        .Include(u => u.RoleBindings).ThenInclude(rb => rb.Role)
-                        .ToListAsync();
+        var totalCount = await _context.Users.CountAsync(cancellationToken);
+        var items = await _context.Users
+                                  .Include(u => u.RoleBindings).ThenInclude(rb => rb.Role)
+                                  .OrderBy(u => u.DisplayName)
+                                  .ThenBy(u => u.Id)
+                                  .Skip(skip)
+                                  .Take(take)
+                                  .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public async Task<User> GetById(Guid id)

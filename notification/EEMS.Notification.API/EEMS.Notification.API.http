@@ -21,6 +21,12 @@ Content-Type: application/json
 
 ### Get my notifications
 
-GET {{ApiUrl}}/notifications
+POST {{ApiUrl}}/notifications/list
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10
+}

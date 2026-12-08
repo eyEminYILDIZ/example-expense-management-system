@@ -31,23 +31,47 @@ Content-Type: application/json
 
 ### Get all users
 
-GET {{ExpenseApiUrl}}/users
+POST {{ExpenseApiUrl}}/users/list
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10
+}
 
 
 ### Get all expenses
 
-GET {{ExpenseApiUrl}}/expenses
+POST {{ExpenseApiUrl}}/expenses/list
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10,
+    "filters": {
+        "minDate": "2026-01-01",
+        "maxDate": "2026-12-31",
+        "categoryId": "1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+        "status": 1
+    }
+}
 
 
 ### Get pending expenses waiting for approval (hr or admin)
 
-GET {{ExpenseApiUrl}}/expenses/pendings
+POST {{ExpenseApiUrl}}/expenses/pendings/list
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10
+}
 
 
 ### Get expense details by ID
@@ -138,9 +162,15 @@ Content-Type: application/json
 
 ### Get all notifications
 
-GET {{NotificationApiUrl}}/notifications
+POST {{NotificationApiUrl}}/notifications/list
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10
+}
 
 
 

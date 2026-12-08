@@ -1,6 +1,6 @@
 namespace EEMS.Notification.Application.NotificationRoots.List;
 
-public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
+public class Handler : IRequestHandler<Query, Result<PagedResponse<QueryResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -9,11 +9,11 @@ public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<List<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)
+    public async Task<Result<PagedResponse<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)
     {
-        var notifications = await _unitOfWork.NotificationRootRepository.GetAll(cancellationToken);
+        var (notifications, totalCount) = await _unitOfWork.NotificationRootRepository.GetAll(request.Skip, request.PerPageCount, cancellationToken);
 
-        return notifications.Select(notification => new QueryResponse
+        var items = notifications.Select(notification => new QueryResponse
         {
             Id = notification.Id,
             Title = notification.Title,
@@ -22,5 +22,7 @@ public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
             SentAt = notification.SentAt,
             SentChannel = notification.SentChannel,
         }).ToList();
+
+        return new PagedResponse<QueryResponse>(items, request.CurrentPage, request.PerPageCount, totalCount);
     }
 }

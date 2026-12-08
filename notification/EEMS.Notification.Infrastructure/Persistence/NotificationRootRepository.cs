@@ -11,11 +11,17 @@ public class NotificationRootRepository : INotificationRootRepository
         _context = context;
     }
 
-    public Task<List<NotificationRoot>> GetAll(CancellationToken cancellationToken)
+    public async Task<(List<NotificationRoot> Items, int TotalCount)> GetAll(int skip, int take, CancellationToken cancellationToken)
     {
-        return _context.NotificationRoots
-                        .OrderByDescending(n => n.CreatedAt)
-                        .ToListAsync(cancellationToken);
+        var totalCount = await _context.NotificationRoots.CountAsync(cancellationToken);
+        var items = await _context.NotificationRoots
+                                  .OrderByDescending(n => n.CreatedAt)
+                                  .ThenByDescending(n => n.Id)
+                                  .Skip(skip)
+                                  .Take(take)
+                                  .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public void Create(NotificationRoot notificationRoot)

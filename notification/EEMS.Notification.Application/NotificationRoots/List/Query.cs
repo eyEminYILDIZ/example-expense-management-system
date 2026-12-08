@@ -1,8 +1,7 @@
 namespace EEMS.Notification.Application.NotificationRoots.List;
 
-public class Query : IRequest<Result<List<QueryResponse>>>
-{
-}
+public class Query : PagedRequest, IRequest<Result<PagedResponse<QueryResponse>>>
+{}
 
 public class QueryResponse
 {

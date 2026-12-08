@@ -1,8 +1,7 @@
 namespace EEMS.Expense.Application.Users.List;
 
-public class Query : IRequest<Result<List<QueryResponse>>>
-{
-}
+public class Query : PagedRequest, IRequest<Result<PagedResponse<QueryResponse>>>
+{}
 
 public class QueryResponse
 {

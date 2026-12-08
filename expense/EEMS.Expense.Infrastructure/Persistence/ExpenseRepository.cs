@@ -1,5 +1,6 @@
 namespace EEMS.Expense.Infrastructure.Persistence;
 
+using EEMS.Expense.Application.Expenses;
 using EEMS.Expense.Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,7 +27,7 @@ public class ExpenseRepository : IExpenseRepository
         _context.ExpenseRoots.Update(expense);
     }
 
-    public Task<List<ExpenseRoot>> GetAll()
+    public Task<(List<ExpenseRoot> Items, int TotalCount)> GetAll(ExpenseFilters? filters, int skip, int take, CancellationToken cancellationToken)
     {
         var currentUser = _authService.ParseUserFromJwt();
         var query = _context.ExpenseRoots
@@ -39,22 +40,58 @@ public class ExpenseRepository : IExpenseRepository
             query = query.Where(e => e.RequestedById == currentUser.Id);
         }
 
-        return query.ToListAsync();
+        return ToPage(query, filters, skip, take, cancellationToken);
     }
 
-    public Task<List<ExpenseRoot>> GetPendings()
+    public Task<(List<ExpenseRoot> Items, int TotalCount)> GetPendings(ExpenseFilters? filters, int skip, int take, CancellationToken cancellationToken)
     {
         var currentUser = _authService.ParseUserFromJwt();
         var isHr = currentUser.HasRole(Constants.HrRole);
         var isAdmin = currentUser.HasRole(Constants.AdminRole);
 
         // index 0 is the HR approval, index 1 is the Admin approval (only after HR has approved)
-        return _context.ExpenseRoots
+        var query = _context.ExpenseRoots
                        .Where(e => e.ExpenseStatus == ExpenseStatus.Pending)
                        .Where(e => (isHr && e.Approvals.Any(a => a.Index == 0 && a.ApprovalStatus == ApprovalStatus.Pending))
                                 || (isAdmin && e.Approvals.Any(a => a.Index == 0 && a.ApprovalStatus == ApprovalStatus.Approved)
-                                            && e.Approvals.Any(a => a.Index == 1 && a.ApprovalStatus == ApprovalStatus.Pending)))
-                       .ToListAsync();
+                                            && e.Approvals.Any(a => a.Index == 1 && a.ApprovalStatus == ApprovalStatus.Pending)));
+
+        return ToPage(query, filters, skip, take, cancellationToken);
+    }
+
+    private static async Task<(List<ExpenseRoot> Items, int TotalCount)> ToPage(
+        IQueryable<ExpenseRoot> query, ExpenseFilters? filters, int skip, int take, CancellationToken cancellationToken)
+    {
+        if (filters?.MinDate is { } minDate)
+        {
+            var from = minDate.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(e => e.RequestDate >= from);
+        }
+
+        if (filters?.MaxDate is { } maxDate)
+        {
+            var to = maxDate.ToDateTime(TimeOnly.MaxValue);
+            query = query.Where(e => e.RequestDate <= to);
+        }
+
+        if (filters?.CategoryId is { } categoryId)
+        {
+            query = query.Where(e => e.CategoryId == categoryId);
+        }
+
+        if (filters?.Status is { } status)
+        {
+            query = query.Where(e => e.ExpenseStatus == status);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await query.OrderByDescending(e => e.RequestDate)
+                               .ThenByDescending(e => e.Id)
+                               .Skip(skip)
+                               .Take(take)
+                               .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public async Task<ExpenseRoot> GetById(Guid id)

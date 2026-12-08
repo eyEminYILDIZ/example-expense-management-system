@@ -1,6 +1,6 @@
 namespace EEMS.Expense.Application.Expenses.Pendings;
 
-public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
+public class Handler : IRequestHandler<Query, Result<PagedResponse<QueryResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAuthService authService;
@@ -11,11 +11,11 @@ public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
         this.authService = authService;
     }
 
-    public async Task<Result<List<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)
+    public async Task<Result<PagedResponse<QueryResponse>>> Handle(Query request, CancellationToken cancellationToken)
     {
-        var expenses = await _unitOfWork.ExpenseRepository.GetPendings();
+        var (expenses, totalCount) = await _unitOfWork.ExpenseRepository.GetPendings(request.Filters, request.Skip, request.PerPageCount, cancellationToken);
 
-        return expenses.Select(expense => new QueryResponse
+        var items = expenses.Select(expense => new QueryResponse
         {
             Id = expense.Id,
             Description = expense.Description,
@@ -23,5 +23,7 @@ public class Handler : IRequestHandler<Query, Result<List<QueryResponse>>>
             Amount = expense.Amount,
             Currency = expense.Currency,
         }).ToList();
+
+        return new PagedResponse<QueryResponse>(items, request.CurrentPage, request.PerPageCount, totalCount);
     }
 }

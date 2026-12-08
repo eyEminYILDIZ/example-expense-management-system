@@ -48,8 +48,8 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
                 break;
         }
 
-        // Apply specific business rule for expenses in TRY over 5000
-        if (convertedAmount > 5000 && expense.Currency == Currency.TRY)
+        // Apply specific business rule for expenses over 5000 TRY (after conversion)
+        if (convertedAmount > 5000)
         {
             // add new approval for admin level
             var adminApproval = new ExpenseApproval()
