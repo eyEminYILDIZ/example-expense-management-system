@@ -1,4 +1,4 @@
-namespace EEMS.Expense.Domain.Enums;
+namespace EEMS.Common.Contracts.Enums;
 
 public enum ExpenseStatus
 {

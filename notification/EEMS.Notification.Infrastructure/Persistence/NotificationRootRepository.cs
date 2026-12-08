@@ -17,4 +17,14 @@ public class NotificationRootRepository : INotificationRootRepository
                         .OrderByDescending(n => n.CreatedAt)
                         .ToListAsync(cancellationToken);
     }
+
+    public void Create(NotificationRoot notificationRoot)
+    {
+        _context.NotificationRoots.Add(notificationRoot);
+    }
+
+    public void Update(NotificationRoot notificationRoot)
+    {
+        _context.NotificationRoots.Update(notificationRoot);
+    }
 }

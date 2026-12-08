@@ -35,6 +35,7 @@ builder.Services.AddAuthorizationBuilder()
         .RequireAuthenticatedUser()
         .Build());
 
+builder.Services.AddInternalApiKey(builder.Configuration[ApiKeyDefaults.ConfigurationKey]);
 
 builder.Services.AddHostedService<DomainEventPullingPublisher>();
 
@@ -50,6 +51,7 @@ app.UseApplicationExceptionHandling();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseInternalApiKeyGuard();
 
 // migration apply ve seeding
 using (var scope = app.Services.CreateScope())

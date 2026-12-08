@@ -44,19 +44,20 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         {
             expense.ExpenseStatus = ExpenseStatus.Approved;
             _unitOfWork.ExpenseRepository.Update(expense);
-
-            // create domain event 
-            var domainEvent = new DomainEvent()
-            {
-                Name = ExpenseEvents.ExpenseApproved,
-                PrimaryEntityId = expense.Id,
-                SecondaryEntityId = nextApproval.Id,
-                UserMessage = request.UserMessage,
-                CreatedAt = DateTime.UtcNow,
-                CreatedById = currentUser.Id
-            };
-            _unitOfWork.DomainEventRepository.Create(domainEvent);
         }
+
+        // create domain event 
+        var domainEvent = new DomainEvent()
+        {
+            Name = ExpenseEvents.ExpenseApproved,
+            TenantId = expense.TenantId,
+            PrimaryEntityId = expense.Id,
+            SecondaryEntityId = nextApproval.Id,
+            UserMessage = request.UserMessage,
+            CreatedAt = DateTime.UtcNow,
+            CreatedById = currentUser.Id
+        };
+        _unitOfWork.DomainEventRepository.Create(domainEvent);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

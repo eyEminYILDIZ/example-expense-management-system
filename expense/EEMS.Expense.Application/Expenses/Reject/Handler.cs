@@ -47,6 +47,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         var domainEvent = new DomainEvent()
         {
             Name = ExpenseEvents.ExpenseRejected,
+            TenantId = expense.TenantId,
             PrimaryEntityId = expense.Id,
             SecondaryEntityId = nextApproval.Id,
             UserMessage = request.UserMessage,

@@ -9,4 +9,6 @@ public interface IUserRepository
     Task<List<User>> GetAll();
     Task<List<User>> GetByUserId(Guid userId);
     Task<User> GetByEmail(string email);
+    // for callers without a user (internal endpoints): the tenant is given explicitly
+    Task<List<User>> GetByRoleForTenant(Guid tenantId, string roleName, CancellationToken cancellationToken);
 }

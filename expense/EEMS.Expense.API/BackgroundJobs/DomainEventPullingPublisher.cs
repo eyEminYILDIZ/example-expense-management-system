@@ -53,6 +53,7 @@ public class DomainEventPullingPublisher : BackgroundService
             await messageBus.PublishAsync(new IntegrationEvent(
                 domainEvent.Id,
                 domainEvent.Name,
+                domainEvent.TenantId,
                 domainEvent.PrimaryEntityId,
                 domainEvent.SecondaryEntityId,
                 domainEvent.UserMessage,

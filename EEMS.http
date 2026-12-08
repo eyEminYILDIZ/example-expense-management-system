@@ -1,6 +1,8 @@
 @ExpenseApiUrl = http://localhost:5172
 @NotificationApiUrl = http://localhost:5269
-@expenseId = 01a2529d-fc89-7404-b64d-69bf7bb84511
+# seeded CommercialBank tenant (see Seeder.cs)
+@tenantId = 8e75b79b-72a0-45a6-9684-0491ba6310bc
+@expenseId = 01a255aa-819c-750e-b146-f2598842f4b1
 # @userEmail = personnel@commercialbank.com
 @userEmail = hr@commercialbank.com
 # @userEmail = admin@commercialbank.com
@@ -22,12 +24,10 @@ Content-Type: application/json
 @JwtToken =  {{login.response.body.$.data.jwtToken}}
 
 
-### Get all notifications
 
-GET {{NotificationApiUrl}}/notifications
-Authorization: Bearer {{JwtToken}}
-Accept: application/json
-
+####################################################################################################
+######################################## EXPENSE API ###############################################
+####################################################################################################
 
 ### Get all users
 
@@ -36,10 +36,16 @@ Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
 
-
 ### Get all expenses
 
 GET {{ExpenseApiUrl}}/expenses
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+### Get pending expenses waiting for approval (hr or admin)
+
+GET {{ExpenseApiUrl}}/expenses/pendings
 Authorization: Bearer {{JwtToken}}
 Accept: application/json
 
@@ -68,9 +74,9 @@ Content-Type: application/json
 
 {
     "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
-    "amount": 300,
+    "amount": 5555,
     "currency": 0, 
-    "description": "300TL breakfast with client"
+    "description": "5555TL breakfast with client"
 }
 
 ### Update an expense
@@ -108,7 +114,7 @@ Content-Type: application/json
 
 {
     "expenseRootId": "{{expenseId}}",
-    "userMessage": "Approved by HR"
+    "userMessage": "Approved by Admin"
 }
 
 
@@ -123,3 +129,30 @@ Content-Type: application/json
     "expenseRootId": "{{expenseId}}",
     "userMessage": "Rejected by HR due to current amount is exceeding the limit"
 }
+
+
+
+####################################################################################################
+######################################## NOTIFICATION API ##########################################
+####################################################################################################
+
+### Get all notifications
+
+GET {{NotificationApiUrl}}/notifications
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+
+
+### Internal: expense detail for services (API key instead of JWT)
+
+GET {{ExpenseApiUrl}}/_internal/expenses/detail?tenantId={{tenantId}}&id={{expenseId}}
+X-Api-Key: example_internal_api_key_7f3b2c9a
+Accept: application/json
+
+
+### Internal: users of a tenant having a role (API key instead of JWT)
+
+GET {{ExpenseApiUrl}}/_internal/users/list-role-users?tenantId={{tenantId}}&role=hr
+X-Api-Key: example_internal_api_key_7f3b2c9a
+Accept: application/json

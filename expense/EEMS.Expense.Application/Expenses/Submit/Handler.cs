@@ -70,6 +70,7 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         var domainEvent = new DomainEvent()
         {
             Name = ExpenseEvents.ExpenseSubmitted,
+            TenantId = expense.TenantId,
             PrimaryEntityId = expense.Id,
             CreatedAt = DateTime.UtcNow,
             CreatedById = currentUser.Id

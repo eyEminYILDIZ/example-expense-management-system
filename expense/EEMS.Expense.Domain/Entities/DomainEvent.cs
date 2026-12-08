@@ -3,6 +3,7 @@ namespace EEMS.Expense.Domain.Entities;
 public class DomainEvent : ITrackableEntity
 {
     public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
     public Guid PrimaryEntityId { get; set; }
     public Guid SecondaryEntityId { get; set; }
     public string Name { get; set; } = string.Empty;

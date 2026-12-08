@@ -42,6 +42,21 @@ public class ExpenseRepository : IExpenseRepository
         return query.ToListAsync();
     }
 
+    public Task<List<ExpenseRoot>> GetPendings()
+    {
+        var currentUser = _authService.ParseUserFromJwt();
+        var isHr = currentUser.HasRole(Constants.HrRole);
+        var isAdmin = currentUser.HasRole(Constants.AdminRole);
+
+        // index 0 is the HR approval, index 1 is the Admin approval (only after HR has approved)
+        return _context.ExpenseRoots
+                       .Where(e => e.ExpenseStatus == ExpenseStatus.Pending)
+                       .Where(e => (isHr && e.Approvals.Any(a => a.Index == 0 && a.ApprovalStatus == ApprovalStatus.Pending))
+                                || (isAdmin && e.Approvals.Any(a => a.Index == 0 && a.ApprovalStatus == ApprovalStatus.Approved)
+                                            && e.Approvals.Any(a => a.Index == 1 && a.ApprovalStatus == ApprovalStatus.Pending)))
+                       .ToListAsync();
+    }
+
     public async Task<ExpenseRoot> GetById(Guid id)
     {
         var currentUser = _authService.ParseUserFromJwt();
@@ -55,6 +70,17 @@ public class ExpenseRepository : IExpenseRepository
         }
 
         return await query.FirstOrDefaultAsync();
+    }
+
+    public async Task<ExpenseRoot> GetByIdForTenant(Guid tenantId, Guid id, CancellationToken cancellationToken)
+    {
+        // only the tenant filter is dropped (soft delete stays), so the tenant is checked here
+        return await _context.ExpenseRoots
+                             .IgnoreQueryFilters([ExpenseDbContext.TenantFilter])
+                             .Include(e => e.Approvals)
+                             .Include(e => e.RequestedBy)
+                             .Where(e => e.TenantId == tenantId && e.Id == id)
+                             .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<List<ExpenseRoot>> GetByUserId(Guid userId)

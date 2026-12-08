@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\common\EEMS.Common.Contracts\EEMS.Common.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>

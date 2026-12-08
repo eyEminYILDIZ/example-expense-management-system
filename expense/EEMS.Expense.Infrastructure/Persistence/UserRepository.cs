@@ -57,6 +57,16 @@ public class UserRepository : IUserRepository
                                 .FirstOrDefaultAsync();
     }
 
+    public async Task<List<User>> GetByRoleForTenant(Guid tenantId, string roleName, CancellationToken cancellationToken)
+    {
+        // only the tenant filter is dropped (soft delete stays), so the tenant is checked here
+        return await _context.Users
+                             .IgnoreQueryFilters([ExpenseDbContext.TenantFilter])
+                             .Where(u => u.TenantId == tenantId
+                                         && u.RoleBindings.Any(rb => rb.TenantId == tenantId && rb.Role.Name == roleName.ToLowerInvariant()))
+                             .ToListAsync(cancellationToken);
+    }
+
     public void Update(User user)
     {
         _context.Users.Update(user);

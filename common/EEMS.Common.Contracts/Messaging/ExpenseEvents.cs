@@ -2,7 +2,7 @@ namespace EEMS.Common.Contracts.Messaging;
 
 public class ExpenseEvents
 {
-    public static string ExpenseSubmitted = "ExpenseSubmitted";
-    public static string ExpenseApproved = "ExpenseApproved";
-    public static string ExpenseRejected = "ExpenseRejected";
+    public const string ExpenseSubmitted = "ExpenseSubmitted";
+    public const string ExpenseApproved = "ExpenseApproved";
+    public const string ExpenseRejected = "ExpenseRejected";
 }

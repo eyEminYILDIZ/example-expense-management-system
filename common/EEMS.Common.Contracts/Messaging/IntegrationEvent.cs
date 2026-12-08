@@ -4,6 +4,7 @@ namespace EEMS.Common.Contracts.Messaging;
 public record IntegrationEvent(
     Guid EventId,
     string EventName,
+    Guid TenantId,
     Guid ExpenseId,
     Guid ApprovalId,
     string UserMessage,

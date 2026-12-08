@@ -12,3 +12,4 @@ global using EEMS.Expense.Infrastructure.Configurations;
 global using EEMS.Common.Contracts.Messaging;
 global using EEMS.Common.Contracts.Api;
 global using EEMS.Common.Contracts.Auth;
+global using EEMS.Common.Contracts.Enums;

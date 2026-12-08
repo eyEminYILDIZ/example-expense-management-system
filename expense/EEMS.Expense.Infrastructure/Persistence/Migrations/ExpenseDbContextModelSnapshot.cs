@@ -96,6 +96,9 @@ namespace EEMS.Expense.Infrastructure.Migrations
                     b.Property<Guid>("SecondaryEntityId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp without time zone");
 

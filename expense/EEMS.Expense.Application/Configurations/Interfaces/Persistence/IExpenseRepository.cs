@@ -4,9 +4,13 @@ public interface IExpenseRepository
 {
     void Create(ExpenseRoot expense);
     Task<ExpenseRoot> GetById(Guid id);
+    // for callers without a user (internal endpoints): the tenant is given explicitly, no role checks
+    Task<ExpenseRoot> GetByIdForTenant(Guid tenantId, Guid id, CancellationToken cancellationToken);
     void Update(ExpenseRoot expense);
     void Delete(ExpenseRoot expense);
     Task<List<ExpenseRoot>> GetAll();
+    // pending expenses whose approval step for the current user's roles is still pending
+    Task<List<ExpenseRoot>> GetPendings();
     Task<List<ExpenseRoot>> GetByUserId(Guid userId);
     // Approvals
     void CreateApproval(ExpenseApproval approval);
