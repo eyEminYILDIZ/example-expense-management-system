@@ -68,7 +68,7 @@ public class DomainEventConsumer : BackgroundService
             _logger.LogError(ex, "Message is not valid JSON.");
         }
 
-        if (integrationEvent is null || integrationEvent.EventId == Guid.Empty
+        if (integrationEvent == null || integrationEvent.EventId == Guid.Empty
             || integrationEvent.TenantId == Guid.Empty)
         {
             // requeueing an unreadable message would redeliver it forever
@@ -112,12 +112,22 @@ public class DomainEventConsumer : BackgroundService
         var expense = await expenseApi.GetExpenseDetail(integrationEvent.TenantId, integrationEvent.ExpenseId, stoppingToken);
 
         if (expense == null)
-            // retrying cannot bring it back, so the event is still marked as processed
+        {
+            // retrying cannot bring it back, so the event is marked as processed and nobody is notified
             _logger.LogWarning("Expense {ExpenseId} of event {EventId} was not found.",
                 integrationEvent.ExpenseId, integrationEvent.EventId);
-        else
-            _logger.LogInformation("Fetched expense {ExpenseId}: {Amount} {Currency}, {Status}, requested by {Email}.",
-                expense.Id, expense.Amount, expense.Currency, expense.ExpenseStatus, expense.RequestedBy.Email);
+            unitOfWork.ProcessedDomainEventRepository.Create(new ProcessedDomainEvent
+            {
+                Id = integrationEvent.EventId,
+                EventName = integrationEvent.EventName,
+                ProcessedAt = DateTime.UtcNow
+            });
+            await unitOfWork.SaveChangesAsync(stoppingToken);
+            return;
+        }
+
+        _logger.LogInformation("Fetched expense {ExpenseId}: {Amount} {Currency}, {Status}, requested by {Email}.",
+            expense.Id, expense.Amount, expense.Currency, expense.ExpenseStatus, expense.RequestedBy.Email);
 
         var role = string.Empty;
         var notificationTitle = string.Empty;

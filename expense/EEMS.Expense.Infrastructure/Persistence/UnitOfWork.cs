@@ -14,9 +14,9 @@ public class UnitOfWork : IUnitOfWork
     {
         _context = context;
         ExpenseRepository = new ExpenseRepository(_context, authService);
-        TenantRepository = new TenantRepository(_context, authService);
-        UserRepository = new UserRepository(_context, authService);
-        DomainEventRepository = new DomainEventRepository(_context, authService);
+        TenantRepository = new TenantRepository(_context);
+        UserRepository = new UserRepository(_context);
+        DomainEventRepository = new DomainEventRepository(_context);
     }
 
     public async Task<int> SaveChangesAsync()

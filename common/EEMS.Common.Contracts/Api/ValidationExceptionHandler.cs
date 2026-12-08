@@ -16,7 +16,7 @@ public class ValidationExceptionHandler : IExceptionHandler
             _ => null
         };
 
-        if (response is null)
+        if (response == null)
             return false;
 
         context.Response.StatusCode = response.StatusCode;

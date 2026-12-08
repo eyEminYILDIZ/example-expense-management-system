@@ -69,7 +69,7 @@ public class RabbitMqMessageBus : IMessageBus, IAsyncDisposable
     // connects on first use and after a failure, so the API can start while RabbitMQ is down
     private async Task<IChannel> GetChannelAsync(CancellationToken cancellationToken)
     {
-        if (_channel is { IsOpen: true })
+        if (_channel != null && _channel.IsOpen)
             return _channel;
 
         await CloseAsync();

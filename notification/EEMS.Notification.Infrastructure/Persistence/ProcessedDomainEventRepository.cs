@@ -2,22 +2,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EEMS.Notification.Infrastructure.Persistence;
 
-public class ProcessedDomainEventRepository : IProcessedDomainEventRepository
+public class ProcessedDomainEventRepository : Repository<ProcessedDomainEvent>, IProcessedDomainEventRepository
 {
-    private readonly NotificationDbContext _context;
-
-    public ProcessedDomainEventRepository(NotificationDbContext context)
+    public ProcessedDomainEventRepository(NotificationDbContext context) : base(context)
     {
-        _context = context;
-    }
-
-    public void Create(ProcessedDomainEvent processedEvent)
-    {
-        _context.ProcessedDomainEvents.Add(processedEvent);
     }
 
     public Task<bool> Exists(Guid eventId, CancellationToken cancellationToken)
     {
-        return _context.ProcessedDomainEvents.AnyAsync(e => e.Id == eventId, cancellationToken);
+        return Set.AnyAsync(e => e.Id == eventId, cancellationToken);
     }
 }

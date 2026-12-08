@@ -14,7 +14,7 @@ public sealed class Result<T>
 {
     public T? Value { get; }
     public Error? Error { get; }
-    public bool IsSuccess => Error is null;
+    public bool IsSuccess => Error == null;
 
     private Result(T value) => Value = value;
     private Result(Error error) => Error = error;
@@ -29,7 +29,7 @@ public sealed class Result<T>
 public sealed class Result
 {
     public Error? Error { get; }
-    public bool IsSuccess => Error is null;
+    public bool IsSuccess => Error == null;
 
     private Result() { }
     private Result(Error error) => Error = error;
