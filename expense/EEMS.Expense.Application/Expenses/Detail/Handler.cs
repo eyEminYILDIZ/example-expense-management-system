@@ -23,8 +23,6 @@ public class Handler : IRequestHandler<Query, Result<QueryResponse>>
             ExpenseStatus = expense.ExpenseStatus,
             Amount = expense.Amount,
             Currency = expense.Currency,
-            // TODO: add current user role checks
-            IsApprovableByCurrentUser = expense.ExpenseStatus == ExpenseStatus.Pending,
             Approvals = expense.Approvals.Select(approval => new QueryResponse.ApprovalResponse
             {
                 ApprovalStatus = approval.ApprovalStatus,

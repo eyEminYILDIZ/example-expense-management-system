@@ -20,8 +20,6 @@ public class Handler : IRequestHandler<Command, Result<CommandResponse>>
         if (expense.IsDeleted)
             throw new CustomValidationException("Expense has already been deleted.");
 
-        // TODO: make sure user deletes it's own expense
-
         // soft delete
         _unitOfWork.ExpenseRepository.Delete(expense);
 

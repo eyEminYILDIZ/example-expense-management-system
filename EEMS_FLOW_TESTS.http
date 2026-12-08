@@ -1,0 +1,356 @@
+####################################################################################################
+########################################## VARIABLES ###############################################
+####################################################################################################
+
+@ExpenseApiUrl = http://localhost:5001
+@NotificationApiUrl = http://localhost:5002
+
+@PersonnelUserEmail = personnel@commercialbank.com
+@HrUserEmail = hr@commercialbank.com
+@AdminUserEmail = admin@commercialbank.com
+
+####################################################################################################
+############################## CREATE EXPENSE as PERSONNEL #########################################
+####################################################################################################
+
+### Users/Login
+# @name LoginPersonnel
+
+POST {{ExpenseApiUrl}}/users/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "{{PersonnelUserEmail}}"
+}
+
+### Capture Token
+
+@PersonnelJwtToken =  {{LoginPersonnel.response.body.$.data.jwtToken}}
+
+
+### HR Users/Login
+# @name LoginHr
+
+POST {{ExpenseApiUrl}}/users/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "{{HrUserEmail}}"
+}
+
+### Capture Token
+
+@HrJwtToken =  {{LoginHr.response.body.$.data.jwtToken}}
+
+
+### Admin Users/Login
+# @name LoginAdmin
+
+POST {{ExpenseApiUrl}}/users/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "{{AdminUserEmail}}"
+}
+
+### Capture Token
+
+@AdminJwtToken =  {{LoginAdmin.response.body.$.data.jwtToken}}
+
+####################################################################################################
+##################################### EXPENSE LIST #################################################
+####################################################################################################
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Get all expenses
+
+POST {{ExpenseApiUrl}}/expenses/list
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10,
+    "filters": {
+        "minDate": "2026-01-01",
+        "maxDate": "2026-12-31",
+        "categoryId": "1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+        "status": 1
+    }
+}
+
+    
+#---------------------------------------------------------------------------------------------------
+### HR - Get all expenses
+
+POST {{ExpenseApiUrl}}/expenses/list
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10,
+    "filters": {
+        "minDate": "2026-01-01",
+        "maxDate": "2026-12-31",
+        "categoryId": "1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+        "status": 1
+    }
+}
+
+
+#---------------------------------------------------------------------------------------------------
+### Admin - Get all expenses
+
+POST {{ExpenseApiUrl}}/expenses/list
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 10,
+    "filters": {
+        "minDate": "2026-01-01",
+        "maxDate": "2026-12-31",
+        "categoryId": "1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+        "status": 1
+    }
+}
+
+
+####################################################################################################
+##################### EXPENSE CREATE-UPDATE-DETAIL-SUBMIT FLOW #####################################
+####################################################################################################
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Create a new expense
+# @name CreateExpense
+
+POST {{ExpenseApiUrl}}/expenses
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 5554,
+    "currency": 0, 
+    "description": "5554TL breakfast with client"
+}
+
+@expenseId = {{CreateExpense.response.body.$.data.id}}
+
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Update an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "categoryId":"1c2b3a4d-5e6f-7a8b-9c0d-1e2f3a4b5c6a",
+    "amount": 6007,
+    "currency": 0, 
+    "description": "6007TL / 6006TL breakfast with client"
+}
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Get expense details by ID
+
+GET {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+
+
+#---------------------------------------------------------------------------------------------------
+### HR - Get expense details by ID
+
+GET {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+
+
+#---------------------------------------------------------------------------------------------------
+### Admin - Get expense details by ID
+
+GET {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+
+
+
+#---------------------------------------------------------------------------------------------------
+### Personnel Submit an expense
+
+POST {{ExpenseApiUrl}}/expenses/{{expenseId}}/submit
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "id": "{{expenseId}}"
+}
+
+
+####################################################################################################
+######################################### APPROVE EXPENSE ##########################################
+####################################################################################################
+
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Approve an expense - Expected Error
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/approve
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Approved by Personnel"
+}
+
+#---------------------------------------------------------------------------------------------------
+### HR - Approve an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/approve
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Approved by HR"
+}
+
+#---------------------------------------------------------------------------------------------------
+### Admin - Approve an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/approve
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Approved by Admin"
+}
+
+
+####################################################################################################
+######################################### REJECT EXPENSE ###########################################
+####################################################################################################
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Reject an expense - Expected Error
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/reject
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Rejected by Personnel"
+}
+
+#---------------------------------------------------------------------------------------------------
+### HR - Reject an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/reject
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Rejected by HR"
+}
+
+#---------------------------------------------------------------------------------------------------
+### Admin - Reject an expense
+
+PUT {{ExpenseApiUrl}}/expenses/{{expenseId}}/reject
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "expenseRootId": "{{expenseId}}",
+    "userMessage": "Rejected by Admin"
+}
+
+
+####################################################################################################
+######################################### DELETE EXPENSE ###########################################
+####################################################################################################
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Delete an expense
+
+DELETE {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+
+### HR - Delete an expense
+
+DELETE {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+
+### Admin - Delete an expense
+
+DELETE {{ExpenseApiUrl}}/expenses/{{expenseId}}
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+
+####################################################################################################
+######################################### NOTIFICATIONS ############################################
+####################################################################################################
+
+#---------------------------------------------------------------------------------------------------
+### Personnel - Get all notifications
+
+POST {{NotificationApiUrl}}/notifications/list
+Authorization: Bearer {{PersonnelJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 100
+}
+
+#---------------------------------------------------------------------------------------------------
+### HR - Get all notifications
+
+POST {{NotificationApiUrl}}/notifications/list
+Authorization: Bearer {{HrJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 100
+}
+
+#---------------------------------------------------------------------------------------------------
+### Admin - Get all notifications
+
+POST {{NotificationApiUrl}}/notifications/list
+Authorization: Bearer {{AdminJwtToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "currentPage": 1,
+    "perPageCount": 100
+}

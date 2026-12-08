@@ -170,7 +170,7 @@ public class DomainEventConsumer : BackgroundService
         {
             targetUsers.Add(new Common.Contracts.Internal.RoleUserResponse()
             {
-                Id = expense.RequestedBy.Id, // TODO: change this as requested by email
+                Id = expense.RequestedBy.Id,
                 Email = expense.RequestedBy.Email,
                 DisplayName = expense.RequestedBy.DisplayName,
             });
