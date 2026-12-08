@@ -8,6 +8,9 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(new Query { TenantId = tenantId, Role = role });
             return result.ToHttpResult();
-        }).RequireAuthorization(ApiKeyDefaults.Policy);
+        }).RequireAuthorization(ApiKeyDefaults.Policy)
+        .WithName("ListRoleUsersInternal")
+        .WithTags("Internal")
+        .WithSummary("List users in a role (service-to-service)");
     }
 }

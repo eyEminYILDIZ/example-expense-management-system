@@ -9,6 +9,9 @@ public class Endpoint : IEndpoint
             command.Id = expenseId;
             var result = await mediator.Send(command);
             return result.ToHttpResult();
-        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole, Constants.PersonnelRole));
+        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole, Constants.PersonnelRole))
+        .WithName("SubmitExpense")
+        .WithTags("Expenses")
+        .WithSummary("Submit an expense for approval");
     }
 }

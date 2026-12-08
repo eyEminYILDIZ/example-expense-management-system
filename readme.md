@@ -17,11 +17,11 @@ Postgres creates two databases, each with its own dedicated user:
 | Database          | User                | Password            | Created by                                      |
 | ----------------- | ------------------- | ------------------- | ----------------------------------------------- |
 | `expense_db`      | `expense_user`      | `expense_pass`      | `POSTGRES_*` variables in `docker-compose.yaml` |
-| `notification_db` | `notification_user` | `notification_pass` | `init-db/01-create-databases.sql`               |
+| `notification_db` | `notification_user` | `notification_pass` | `scripts/01-create-databases.sql`               |
 
 Each user can connect only to its own database. To add or rename databases and users, edit the SQL file.
 
-> Scripts in `init-db/` run only when the Postgres volume is first created. After changing them, recreate the volume with `docker compose down -v` and then `docker compose up -d`.
+> Scripts in `scripts/` run only when the Postgres volume is first created. After changing them, recreate the volume with `docker compose down -v` and then `docker compose up -d`.
 
 ## Getting Started
 
@@ -40,6 +40,17 @@ To remove everything, including volumes:
 ```bash
 docker compose down -v
 ```
+
+## APIs
+
+Swagger UI is available only in the `Development` environment:
+
+| API              | Swagger UI                    | Run                                                    |
+| ---------------- | ----------------------------- | ------------------------------------------------------ |
+| Expense API      | http://localhost:5001/swagger | `dotnet run --project expense/EEMS.Expense.API`        |
+| Notification API | http://localhost:5002/swagger | `dotnet run --project notification/EEMS.Notification.API` |
+
+To call protected endpoints, click **Authorize** and paste the JWT without the `Bearer` prefix.
 
 ## Notes
 

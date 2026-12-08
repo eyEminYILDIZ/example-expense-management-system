@@ -1,5 +1,5 @@
-@ApiUrl = http://localhost:5269
-@ExpenseApiUrl = http://localhost:5172
+@ApiUrl = http://localhost:5002
+@ExpenseApiUrl = http://localhost:5001
 @userEmail = personnel@commercialbank.com
 
 

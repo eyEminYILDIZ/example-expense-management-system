@@ -8,6 +8,9 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(new Query { TenantId = tenantId, Id = id });
             return result.ToHttpResult();
-        }).RequireAuthorization(ApiKeyDefaults.Policy);
+        }).RequireAuthorization(ApiKeyDefaults.Policy)
+        .WithName("GetExpenseInternal")
+        .WithTags("Internal")
+        .WithSummary("Get expense details (service-to-service)");
     }
 }

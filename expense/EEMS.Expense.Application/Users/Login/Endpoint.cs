@@ -8,6 +8,9 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(command);
             return result.ToHttpResult();
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+        .WithName("Login")
+        .WithTags("Users")
+        .WithSummary("Log in and get a JWT");
     }
 }

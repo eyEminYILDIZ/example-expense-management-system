@@ -8,6 +8,9 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(query ?? new Query());
             return result.ToHttpResult();
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+        .WithName("ListNotifications")
+        .WithTags("Notifications")
+        .WithSummary("List notifications");
     }
 }

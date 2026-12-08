@@ -9,6 +9,9 @@ public class Endpoint : IEndpoint
             command.ExpenseRootId = expenseId;
             var result = await mediator.Send(command);
             return result.ToHttpResult();
-        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole));
+        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole))
+        .WithName("RejectExpense")
+        .WithTags("Expenses")
+        .WithSummary("Reject an expense");
     }
 }

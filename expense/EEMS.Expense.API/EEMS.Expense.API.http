@@ -1,5 +1,5 @@
-@ExpenseApiUrl = http://localhost:5172
-@NotificationApiUrl = http://localhost:5269
+@ExpenseApiUrl = http://localhost:5001
+@NotificationApiUrl = http://localhost:5002
 @expenseId = 01a2529d-fc89-7404-b64d-69bf7bb84511
 # @userEmail = personnel@commercialbank.com
 @userEmail = hr@commercialbank.com

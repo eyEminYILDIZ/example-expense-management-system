@@ -8,6 +8,9 @@ public class Endpoint : IEndpoint
         {
             var result = await mediator.Send(query ?? new Query());
             return result.ToHttpResult();
-        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole, Constants.PersonnelRole));
+        }).RequireAuthorization(p => p.RequireRole(Constants.AdminRole, Constants.HrRole, Constants.PersonnelRole))
+        .WithName("ListExpenses")
+        .WithTags("Expenses")
+        .WithSummary("List expenses");
     }
 }

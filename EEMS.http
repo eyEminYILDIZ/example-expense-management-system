@@ -1,5 +1,5 @@
-@ExpenseApiUrl = http://localhost:5172
-@NotificationApiUrl = http://localhost:5269
+@ExpenseApiUrl = http://localhost:5001
+@NotificationApiUrl = http://localhost:5002
 # seeded CommercialBank tenant (see Seeder.cs)
 @tenantId = 8e75b79b-72a0-45a6-9684-0491ba6310bc
 @expenseId = 01a2560f-065d-7241-b3fe-e92c62f18961
